@@ -1,0 +1,40 @@
+{
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
+    }
+  ],
+  "functions": {
+    "api/content.js": {
+      "maxDuration": 60
+    },
+    "api/speak.js": {
+      "maxDuration": 30
+    },
+    "api/imgfetch.js": {
+      "maxDuration": 30
+    },
+    "api/images.js": {
+      "maxDuration": 20
+    }
+  }
+}
