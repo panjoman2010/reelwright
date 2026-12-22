@@ -18,11 +18,16 @@ Turn images and ideas into short videos.
 | `VIDEO_MODEL` | optional, default `alibaba/wan-3.0` |
 | `MAX_SECONDS` | optional, longest clip the server allows, default `10` |
 | `TTS_MODEL` | optional voiceover model, default `heygen/heygen-voice-1-turbo:free` (free) |
+| `TEXT_MODEL` | optional model that rewrites researched facts as narration, default `openrouter/free` (free) |
 | `TTS_VOICE` | optional voice id for that model, default `nadine`; set `none` for models that reject a voice |
 
 4. Redeploy so the variables take effect.
 
 Without both `OPENROUTER_API_KEY` and `APP_PASSWORD` the AI panel stays disabled, so a public URL cannot spend your credits by accident.
+
+## Research a topic (free)
+
+Type a topic in **Research a topic** and tap **Research and build video**. The app finds the best matching Wikipedia article, picks the scenes, optionally rewrites them as narration with a free AI model, finds reference images on Wikimedia Commons for each scene, records the voice and builds the shots. Sources and image credits are listed under the shots; keep them when you share the video. If it picked the wrong article, tap one of the suggested alternatives. It needs only `APP_PASSWORD`; the narration rewrite and recorded voice also use `OPENROUTER_API_KEY`. If the free writer fails, the app uses sentences from the article.
 
 ## Voiceover and web images
 
@@ -40,3 +45,7 @@ Without both `OPENROUTER_API_KEY` and `APP_PASSWORD` the AI panel stays disabled
 ## Cost
 
 Wan 3.0 starts at about $0.03 per second, so a 5 second clip costs about $0.15 or more depending on resolution. Check live pricing at https://openrouter.ai/collections/video-models.
+
+## Feel and polish
+
+The interface uses a few small motion details: squashing switches, hold-to-confirm for destructive actions (Clear all, Remove shot), magnetic buttons, a gliding tab pill, buttons that become progress bars, menus that grow from the button that opened them, an expanding image search, skeleton loaders that hand off to content, drag-to-reorder shots with tilt, and a liquid heart to save images (kept in this browser only). A light/dark switch sits in the header. All motion is switched off when the device asks for reduced motion.
