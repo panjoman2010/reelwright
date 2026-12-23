@@ -13,7 +13,9 @@ module.exports = async (req, res) => {
 
   const model = process.env.TTS_MODEL || 'heygen/heygen-voice-1-turbo:free';
   const voiceEnv = process.env.TTS_VOICE;
-  const voice = voiceEnv === 'none' ? '' : (voiceEnv || (model.startsWith('heygen/') ? 'nadine' : ''));
+  const defVoice = voiceEnv === 'none' ? '' : (voiceEnv || (model.startsWith('heygen/') ? 'nadine' : ''));
+  const allowed = String(process.env.TTS_VOICES || '').split(',').map(x => x.trim()).filter(Boolean);
+  const voice = b.voice && allowed.includes(String(b.voice)) ? String(b.voice) : defVoice;
   const body = { model, input: text, response_format: 'mp3' };
   if (voice) body.voice = voice;
 
