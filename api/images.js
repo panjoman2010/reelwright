@@ -38,6 +38,25 @@ module.exports = async (req, res) => {
         page: ii.descriptionurl || ''
       });
     }
+    if (results.length < 12) {
+      // Openverse adds openly licensed photos from many sources. Its thumbnails are served from one fixed address.
+      try {
+        const o = new URL('https://api.openverse.org/v1/images/');
+        o.searchParams.set('q', q); o.searchParams.set('page_size', '16'); o.searchParams.set('mature', 'false'); o.searchParams.set('extension', 'jpg,png,webp');
+        const rr = await fetch(o, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+        if (rr.ok) {
+          const oj = await rr.json();
+          for (const it of oj.results || []) {
+            if (!it.id || !/^[0-9a-f-]{36}$/i.test(it.id) || (it.width || 0) < 600) continue;
+            const thumb = 'https://api.openverse.org/v1/images/' + it.id + '/thumb/';
+            results.push({
+              title: String(it.title || 'Openverse image').replace(/\s+/g, ' ').slice(0, 120), full: thumb, thumb, w: it.width, h: it.height,
+              author: strip(it.creator).slice(0, 80), license: ('CC ' + String(it.license || '').toUpperCase() + ' ' + (it.license_version || '')).trim().slice(0, 40), page: it.foreign_landing_url || '', src: 'openverse'
+            });
+          }
+        }
+      } catch (e) { /* Commons results are still returned */ }
+    }
     return send(res, 200, { results });
   } catch (e) {
     return send(res, 502, { error: 'Could not reach the image search.' });
