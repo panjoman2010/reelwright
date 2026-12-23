@@ -61,3 +61,19 @@ The interface uses a few small motion details: squashing switches, hold-to-confi
 - **Art style:** AI clip prompts get a style description based on the reference look (flat character art, painted forest, neon city). The Images tab can paint a forest, neon street, town or character for free, and the title-card backdrops include the same scenes. The style text only steers the AI model; the best match comes from starting the clip from a frame painted in the app.
 - **Voices menu (optional):** set `TTS_VOICES` to a comma-separated list of voice names your voice model supports, and a voice picker appears.
 - **Offline:** after the first visit the editor opens offline. Web images, research, voices and AI clips need a connection.
+
+## Version 3 additions
+
+- **1080p and 60 fps:** Look panel, Quality and Frame rate. The export records in real time, so a slower phone may drop frames at 1080p 60. The app measures your device and warns you.
+- **Autopilot (Auto tab):** type a topic. It researches Wikipedia, writes narration, searches Wikimedia Commons and Openverse, downloads photos into the app, records the voice, picks a look and builds the video. Optional: 1080p 60 and record straight away.
+- **Inverted captions:** captions show the opposite colours of the video behind them. Caption font "Mix of 3" picks three fonts per video from the ten in your reference list (Integral, Couture, Thunder, Lemon Milk and Gerbil use close free look-alikes because the originals are licensed fonts).
+- **Edit look (shot menu):** brightness, contrast, colour, blur, flip, camera move and strength, with Apply to all.
+- **Camera moves:** slow spin, shake, diagonal drift, dolly rise (plus the earlier ones).
+- **Effects:** light leaks, glitch, VHS, dust, rain, snow, sparkle, cinema bars, flash on cuts, watermark.
+- **Timeline tools:** intro and end cards, reverse, shuffle, snap cuts to the beat, even lengths.
+- **More images:** Openverse results join Commons results. The Images tab can also download an image from any public https link (check the rights yourself).
+- **New templates:** Neon recap, Cinematic story, Ad spot, Top five.
+
+## Motion pass
+
+Panels ease in on load, shot cards glide to their new place when you reorder, add or remove them, dialogs fade and scale in and out, buttons and chips lift and press, the play button pops between play and pause, and the shot rail follows the playhead. New shortcuts: arrows to step, Home and End, L for loop, ? for the list. Everything respects the reduced-motion setting.
