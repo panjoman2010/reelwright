@@ -49,3 +49,15 @@ Wan 3.0 starts at about $0.03 per second, so a 5 second clip costs about $0.15 o
 ## Feel and polish
 
 The interface uses a few small motion details: squashing switches, hold-to-confirm for destructive actions (Clear all, Remove shot), magnetic buttons, a gliding tab pill, buttons that become progress bars, menus that grow from the button that opened them, an expanding image search, skeleton loaders that hand off to content, drag-to-reorder shots with tilt, and a liquid heart to save images (kept in this browser only). A light/dark switch sits in the header. All motion is switched off when the device asks for reduced motion.
+
+## More features
+
+- **Saved projects:** your shots, images, voices, music and settings save to this device automatically and come back when you reopen the app. The menu (three lines in the header) has New project and a quick tour.
+- **Undo and redo:** header buttons, or Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z.
+- **Audio:** voice and music volume, voice speed, music that ducks under the narration, and your own audio file as the soundtrack.
+- **Captions:** word by word, plus font and colour choices.
+- **Focus point:** in a shot's menu, tell the camera where to look.
+- **Templates:** four one-tap starting points.
+- **Art style:** AI clip prompts get a style description based on the reference look (flat character art, painted forest, neon city). The Images tab can paint a forest, neon street, town or character for free, and the title-card backdrops include the same scenes. The style text only steers the AI model; the best match comes from starting the clip from a frame painted in the app.
+- **Voices menu (optional):** set `TTS_VOICES` to a comma-separated list of voice names your voice model supports, and a voice picker appears.
+- **Offline:** after the first visit the editor opens offline. Web images, research, voices and AI clips need a connection.
