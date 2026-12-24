@@ -408,6 +408,138 @@ input[type="range"]:active::-webkit-slider-thumb { scale: 1.25; }
 .perf.warn { color: #e8a14a; }
 .edit-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; align-items: center; }
 .sub-lab { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; margin-top: 6px; }
+
+/* ===================== premium pass: glass, aurora, springs ===================== */
+:root {
+  --bg: #07080d; --panel: #10121a; --panel-2: #171a24; --line: rgba(255, 255, 255, .09);
+  --fg: #f1ede6; --muted: #9499a8; --accent: #ffb454; --accent-ink: #1d1206; --signal: #8fb0ff; --danger: #ff8a7a;
+  --grad: linear-gradient(135deg, #ffc462 0%, #ff9450 52%, #ff6b82 100%);
+  --grad-text: linear-gradient(120deg, #fff3dc 0%, #ffc462 45%, #ff8a6a 100%);
+  --glass: rgba(22, 25, 35, .58); --glass-hi: rgba(255, 255, 255, .06); --field: rgba(255, 255, 255, .045);
+  --glow: rgba(255, 140, 80, .26);
+  --a1: rgba(255, 150, 70, .20); --a2: rgba(120, 90, 255, .20); --a3: rgba(255, 90, 140, .14);
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9bdc9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f1f7; --panel: #ffffff; --panel-2: #ffffff; --line: rgba(24, 26, 44, .11); --fg: #15161d; --muted: #626779; --accent: #b4600a; --accent-ink: #1d1206; --signal: #2f5fd0;
+    --glass: rgba(255, 255, 255, .72); --glass-hi: rgba(255, 255, 255, .9); --field: rgba(24, 26, 44, .045); --glow: rgba(255, 130, 70, .22);
+    --a1: rgba(255, 170, 90, .34); --a2: rgba(150, 130, 255, .26); --a3: rgba(255, 130, 170, .22);
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23585d70' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f1f7; --panel: #ffffff; --panel-2: #ffffff; --line: rgba(24, 26, 44, .11); --fg: #15161d; --muted: #626779; --accent: #b4600a; --accent-ink: #1d1206; --signal: #2f5fd0;
+  --glass: rgba(255, 255, 255, .72); --glass-hi: rgba(255, 255, 255, .9); --field: rgba(24, 26, 44, .045); --glow: rgba(255, 130, 70, .22);
+  --a1: rgba(255, 170, 90, .34); --a2: rgba(150, 130, 255, .26); --a3: rgba(255, 130, 170, .22);
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23585d70' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 22%, transparent) transparent; }
+::selection { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none; will-change: transform;
+  background: radial-gradient(38vmax 38vmax at 18% 12%, var(--a1), transparent 70%), radial-gradient(42vmax 42vmax at 86% 18%, var(--a2), transparent 70%), radial-gradient(40vmax 40vmax at 60% 96%, var(--a3), transparent 70%);
+  animation: aurora 36s ease-in-out infinite alternate; }
+@keyframes aurora { to { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg) scale(1.08); } }
+.theming, .theming *, .theming *::before, .theming *::after { transition: background-color .4s ease, color .4s ease, border-color .4s ease, box-shadow .4s ease !important; }
+
+/* header */
+.bar { position: relative; z-index: 40; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px; background: color-mix(in srgb, var(--bg) 58%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); border-bottom: 1px solid var(--line); }
+.brand { background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 23px; }
+.brand svg { color: var(--accent); filter: drop-shadow(0 0 10px var(--glow)); }
+.bar { margin-bottom: 18px; }
+@media (max-width: 760px) { .bar { position: relative; top: 0; padding-block: 14px; margin-bottom: 8px; } .panel, .shots { padding: 16px; border-radius: 22px; } }
+.bar-meta { font-size: 11.5px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--glass); }
+
+/* surfaces */
+.panel, .shots { position: relative; border-radius: 24px; padding: 20px; background: var(--glass); border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 40px 70px -48px rgba(0, 0, 0, .85); }
+.panel::after, .shots::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%); }
+.panel:hover::after, .shots:hover::after { opacity: 1; }
+.panel h2, .shots h2 { display: flex; align-items: center; gap: 10px; }
+.panel h2::before, .shots h2::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 12px var(--accent); }
+
+/* controls */
+textarea, input[type="text"], input[type="password"], select { border-radius: 13px; background-color: var(--field); border: 1px solid var(--line); }
+textarea:hover, input[type="text"]:hover, input[type="password"]:hover, select:hover { border-color: color-mix(in srgb, var(--fg) 24%, transparent); }
+textarea:focus-visible, input[type="text"]:focus-visible, input[type="password"]:focus-visible, select:focus-visible, textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+select { -webkit-appearance: none; appearance: none; background-image: var(--chev); background-repeat: no-repeat; background-position: right 13px center; background-size: 14px; padding-right: 36px; cursor: pointer; }
+select option { background: var(--panel); color: var(--fg); }
+.btn { border-radius: 13px; background: var(--field); border-color: var(--line); }
+.btn:hover { border-color: color-mix(in srgb, var(--fg) 28%, transparent); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.btn:active:not([disabled]) { transform: none; }
+.btn:not(:disabled):active { scale: 1; }
+.btn.icon:not(:disabled):active { scale: 1; }
+.btn.small { border-radius: 11px; }
+.btn.primary { background: var(--grad); color: var(--accent-ink); border-color: transparent; font-weight: 650;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 12px 30px -12px var(--glow), 0 2px 6px -2px rgba(0, 0, 0, .3); }
+.btn.primary:hover { filter: brightness(1.07) saturate(1.05); background: var(--grad); border-color: transparent; }
+.bar .btn.primary { border-radius: 999px; padding-inline: 22px; }
+.chip { background: var(--field); border-radius: 999px; }
+.chip:hover { background: color-mix(in srgb, var(--accent) 14%, var(--field)); }
+.tabs { border-radius: 999px; background: var(--field); padding: 4px; }
+.tabs button { border-radius: 999px; }
+.pill { border-radius: 999px; background: var(--grad); box-shadow: 0 8px 20px -8px var(--glow); }
+.seg { border-radius: 14px; background: var(--field); border-color: var(--line); }
+.seg .pill { border-radius: 12px; background: var(--grad); box-shadow: 0 8px 20px -10px var(--glow); }
+.seg button { border-right-color: transparent; }
+.check input.sw:checked, input.sw:checked { background: var(--grad); border-color: transparent; }
+input[type="range"] { accent-color: var(--accent); }
+.drop { border-radius: 20px; border: 1.5px dashed color-mix(in srgb, var(--fg) 22%, transparent); background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%); }
+.drop.over { background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%); }
+.progress { height: 6px; border-radius: 999px; } .progress i { background: var(--grad); border-radius: inherit; }
+.bp-fill { background: var(--grad) !important; }
+
+/* stage */
+.screen { border-radius: 26px; box-shadow: 0 0 0 1px var(--line), 0 60px 110px -50px rgba(0, 0, 0, .95), 0 0 130px -40px var(--glow); }
+.transport { padding: 10px 16px; border-radius: 999px; background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 var(--glass-hi); }
+#play { width: 44px; height: 44px; min-height: 44px; border-radius: 50%; background: var(--grad); color: var(--accent-ink); border-color: transparent; box-shadow: 0 10px 24px -10px var(--glow), inset 0 1px 0 rgba(255, 255, 255, .5); }
+#play:hover { background: var(--grad); filter: brightness(1.07); }
+#scrub { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; --fill: 0%; }
+#scrub::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, #ffa955 var(--fill), color-mix(in srgb, var(--fg) 16%, transparent) var(--fill)); }
+#scrub::-moz-range-track { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 16%, transparent); }
+#scrub::-moz-range-progress { height: 6px; border-radius: 999px; background: #ffa955; }
+#scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 10px rgba(0, 0, 0, .45), 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); }
+#scrub::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 10px rgba(0, 0, 0, .45); }
+
+/* shots, menus, dialogs, toasts */
+.shot { border-radius: 20px; background: color-mix(in srgb, var(--panel-2) 80%, transparent); border-color: var(--line); overflow: hidden; }
+.shot .thumb { border-radius: 0; }
+.menu, .toast, .dlg-box, .tour { background: var(--glass); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); border: 1px solid var(--line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 30px 60px -24px rgba(0, 0, 0, .7); }
+.menu, .dlg-box, .tour { border-radius: 20px; } .toast { border-radius: 999px; }
+.menu { background: color-mix(in srgb, var(--panel) 86%, transparent); }
+.dlg { background: color-mix(in srgb, var(--bg) 55%, rgba(0, 0, 0, .5)); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* spring-driven entrances (curves are filled in by script) */
+.dlg-box { animation: boxIn var(--spring-d, .45s) var(--spring, var(--ease-spring)) both; }
+.toast { animation-duration: var(--spring-d, .45s); animation-timing-function: var(--spring, var(--ease-spring)); }
+.flip-in { animation: flipIn var(--spring-d, .5s) var(--spring, var(--ease-spring)) both; }
+.panel, .shots, .stage { animation-duration: var(--soft-d, .8s); animation-timing-function: var(--soft, var(--ease-out)); }
+.pane > * { animation: childIn var(--soft-d, .6s) var(--soft, var(--ease-out)) both; animation-delay: calc(var(--k, 0) * 38ms); }
+.pane > :nth-child(1) { --k: 0; } .pane > :nth-child(2) { --k: 1; } .pane > :nth-child(3) { --k: 2; } .pane > :nth-child(4) { --k: 3; } .pane > :nth-child(5) { --k: 4; } .pane > :nth-child(6) { --k: 5; } .pane > :nth-child(n+7) { --k: 6; }
+@keyframes childIn { from { opacity: 0; translate: 0 12px; } }
+.panes { position: relative; }
+
+.dlg-box.wide { width: min(520px, 100%); max-height: 86vh; overflow: auto; }
+.dlg-box .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.faq b { display: block; margin-top: 10px; } .faq p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.credits { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); }
+.issues { display: flex; flex-direction: column; gap: 8px; }
+.issue { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); font-size: 13px; }
+.issue span { min-width: 0; } .issues .ok { color: var(--muted); margin: 6px 0; }
+.ov-list { display: flex; flex-wrap: wrap; gap: 6px; } .ov-list:empty { display: none; }
+.edit-tools select.mini { min-height: 30px; padding: 2px 30px 2px 10px; font-size: 13px; width: auto; }
+.edit-tools .grp { display: inline-flex; gap: 6px; align-items: center; }
+/* theme change: the old colours dissolve while the new ones bloom out from the switch */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { animation: vtOld 1s cubic-bezier(.4, 0, .2, 1) both; z-index: 1; }
+::view-transition-new(root) { animation: vtNew 1.05s cubic-bezier(.32, .72, .2, 1) both; z-index: 2; }
+@keyframes vtOld { to { opacity: 0; filter: blur(10px) saturate(.6); } }
+@keyframes vtNew { from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 0)); } to { clip-path: circle(150vmax at var(--tx, 50%) var(--ty, 0)); } }
 </style>
 </head>
 <body>
@@ -554,6 +686,12 @@ input[type="range"]:active::-webkit-slider-thumb { scale: 1.25; }
     <label for="capFont">Caption font <select id="capFont"><option value="mix">Mix of 3 (auto)</option><option value="integral">Integral</option><option value="montserrat">Montserrat</option><option value="poppins">Poppins</option><option value="helvetica">Helvetica</option><option value="inter">Inter</option><option value="abril">Abril Fatface</option><option value="couture">Couture</option><option value="thunder">Thunder</option><option value="lemon">Lemon Milk</option><option value="gerbil">Gerbil</option><option value="bold">Bold</option><option value="clean">Clean</option><option value="serif">Serif</option><option value="mono">Mono</option></select></label>
     <button class="btn ghost" id="capShuffle" type="button">Shuffle fonts</button>
     <label for="capColor">Caption colour <select id="capColor"><option value="invert">Inverted (opposite of the video)</option><option value="cream">Cream</option><option value="white">White</option><option value="amber">Amber</option><option value="mint">Mint</option><option value="pink">Pink</option></select></label>
+    <div class="sub-lab">Text on the video</div>
+    <div id="ovList" class="ov-list"></div>
+    <button class="btn small" id="ovAdd" type="button">Add text</button>
+    <label for="capSize">Caption size <select id="capSize"><option value="0.8">Small</option><option value="1" selected>Normal</option><option value="1.25">Large</option><option value="1.5">Huge</option></select></label>
+    <label for="capPos">Caption position <select id="capPos"><option value="bottom">Bottom</option><option value="mid">Middle</option><option value="top">Top</option></select></label>
+    <label class="check" for="fade"><input type="checkbox" id="fade" checked> Fade in and out</label>
     <label for="score">Soundtrack
       <select id="score">
         <option value="off">None</option>
@@ -593,6 +731,13 @@ input[type="range"]:active::-webkit-slider-thumb { scale: 1.25; }
       <button class="btn small" id="toolShuffle" type="button">Shuffle</button>
       <button class="btn small" id="toolBeat" type="button">Snap cuts to the beat</button>
       <button class="btn small" id="toolEven" type="button">Even lengths</button>
+      <button class="btn small" id="toolSplit" type="button">Split at playhead</button>
+      <span class="grp"><select id="fitLen" class="mini" aria-label="Target length"><option value="15">15 s</option><option value="30" selected>30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select><button class="btn small" id="toolFit" type="button">Fit to length</button></span>
+      <button class="btn small" id="toolRemixM" type="button">Remix moves</button>
+      <button class="btn small" id="toolRemixL" type="button">Remix look</button>
+      <button class="btn primary small" id="toolCheck" type="button">Check my video</button>
+      <button class="btn small" id="toolSrt" type="button">Subtitles (.srt)</button>
+      <button class="btn small" id="toolFrame" type="button">Save frame</button>
     </div>
     <div class="status" id="webStatus" role="status" aria-live="polite"></div>
     <div class="shot-list" id="shotList"></div>
@@ -642,7 +787,7 @@ const PALS = [['Ember', '#1b2a49', '#e8a14a'], ['Dusk', '#2d1b3d', '#f06c5b'], [
 
 const S = {
   images: [], shots: [], format: '9:16', grade: 'tungsten', trans: 'crossfade', transLen: 0.6,
-  res: '720', fps: 30, vfx: 'none', bars: false, flash: false, wm: '', capStyle: 'lower', capFont: 'mix', capColor: 'invert', mixSeed: 0, narrVol: 1, musicVol: 1, narrSpeed: 1, voiceName: '', grain: true, vignette: true, score: 'off', loop: true,
+  overlays: [], capSize: 1, capPos: 'bottom', fade: true, res: '720', fps: 30, vfx: 'none', bars: false, flash: false, wm: '', capStyle: 'lower', capFont: 'mix', capColor: 'invert', mixSeed: 0, narrVol: 1, musicVol: 1, narrSpeed: 1, voiceName: '', grain: true, vignette: true, score: 'off', loop: true,
   t: 0, playing: false, exporting: false, sample: false, voice: 'off', sources: []
 };
 let nid = 0; const uid = p => p + (++nid);
@@ -754,7 +899,9 @@ function moveParams(m, p, lt, k) {
 }
 function rr(x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function drawMoved(img, sh, p, lt) {
-  const s0 = Math.max(W / img.w, H / img.h), m = moveParams(sh.move, p, lt, sh.k);
+  const fit = sh.fit === 'fit';
+  if (fit) { const sb = Math.max(W / img.w, H / img.h) * 1.15; ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sb, sb); ctx.drawImage(img.blur, -img.w / 2, -img.h / 2, img.w, img.h); ctx.restore(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0, W, H); }
+  const s0 = fit ? Math.min(W / img.w, H / img.h) : Math.max(W / img.w, H / img.h), m = moveParams(sh.move, p, lt, sh.k);
   const z = m.z * (1 + Math.abs(m.rot) * Math.max(W / H, H / W) * 1.3);
   const sx = Math.max(0, (img.w * s0 * z - W) / 2), sy = Math.max(0, (img.h * s0 * z - H) / 2);
   const fcx = sh.fx == null ? .5 : sh.fx, fcy = sh.fy == null ? .5 : sh.fy, tx = clamp(m.px * sx - (fcx - .5) * 1.8 * sx, -sx, sx), ty = clamp(m.py * sy - (fcy - .5) * 1.8 * sy, -sy, sy);
@@ -793,7 +940,7 @@ function drawShot(it, t, o) {
   const ad = sh.adj;
   if (ad) {
     if (ad.flip) { ctx.translate(W / 2, H / 2); ctx.scale(-1, 1); ctx.translate(-W / 2, -H / 2); }
-    if (FILTER_OK) { const f = []; if (ad.b != null && ad.b !== 100) f.push(`brightness(${ad.b}%)`); if (ad.c != null && ad.c !== 100) f.push(`contrast(${ad.c}%)`); if (ad.s != null && ad.s !== 100) f.push(`saturate(${ad.s}%)`); if (ad.bl) f.push(`blur(${(ad.bl * W / 720).toFixed(1)}px)`); if (f.length) ctx.filter = f.join(' '); }
+    if (FILTER_OK) { const f = []; if (ad.b != null && ad.b !== 100) f.push(`brightness(${ad.b}%)`); if (ad.c != null && ad.c !== 100) f.push(`contrast(${ad.c}%)`); if (ad.s != null && ad.s !== 100) f.push(`saturate(${ad.s}%)`); if (ad.sepia) f.push(`sepia(${ad.sepia}%)`); if (ad.gray) f.push(`grayscale(${ad.gray}%)`); if (ad.hue) f.push(`hue-rotate(${ad.hue}deg)`); if (ad.bl) f.push(`blur(${(ad.bl * W / 720).toFixed(1)}px)`); if (f.length) ctx.filter = f.join(' '); }
   }
   if (!img) drawBackdrop(sh, p, lt); else if (sh.move === 'float') drawFloat(img, sh, p, lt); else drawMoved(img, sh, p, lt);
   ctx.restore();
@@ -852,7 +999,7 @@ function drawCaption(it, t) {
   if (!text || (S.capStyle === 'off' && !title)) return;
   const d = sh.dur, lt = t - it.start, out = 1 - smooth((lt - (d - .55)) / .35);
   if (out <= 0 || lt < .2) return;
-  const [fw, ff, upper, fs] = fontFor(it), inv = S.capColor === 'invert', [colMain, colAcc] = CAP_COLORS[S.capColor] || CAP_COLORS.invert;
+  const [fw, ff, upper, fs0] = fontFor(it), fs = fs0 * (S.capSize || 1), inv = S.capColor === 'invert', [colMain, colAcc] = CAP_COLORS[S.capColor] || CAP_COLORS.invert;
   if (upper) text = text.toUpperCase();
   if (wordsMode) {
     const all = text.split(/\s+/), size = Math.round(Math.min(W, H) * .064 * (inv ? 1.25 : 1) * fs), per = 7;
@@ -860,8 +1007,8 @@ function drawCaption(it, t) {
     let acc = 0, idx = -1; for (let i = 0; i < all.length; i++) { if (lt >= .3 + span * acc / tot) idx = i; acc += wt[i]; }
     const page = Math.max(0, Math.floor(idx / per)), words = all.slice(page * per, page * per + per), base = page * per;
     ctx.save(); ctx.font = `${fw} ${size}px ${ff}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-    const lines = wrapLines(words, W * .84), lh = size * 1.2, th = lines.length * lh, y0 = H * .74 - th / 2, sp = ctx.measureText(' ').width;
-    const g = smooth((lt - .2) / .4) * out; if (!inv) { ctx.fillStyle = lin(ctx.createLinearGradient(0, H * .45, 0, H), [[0, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${.6 * g})`]]); ctx.fillRect(0, H * .45, W, H * .55); }
+    const lines = wrapLines(words, W * .84), lh = size * 1.2, th = lines.length * lh, y0 = S.capPos === 'top' ? H * .14 : S.capPos === 'mid' ? H / 2 - th / 2 : H * .74 - th / 2, sp = ctx.measureText(' ').width;
+    const g = smooth((lt - .2) / .4) * out; if (!inv && (!S.capPos || S.capPos === 'bottom')) { ctx.fillStyle = lin(ctx.createLinearGradient(0, H * .45, 0, H), [[0, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${.6 * g})`]]); ctx.fillRect(0, H * .45, W, H * .55); }
     ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = size * .35; let n = 0;
     lines.forEach((ln, li) => {
       const widths = ln.map(w => ctx.measureText(w).width), lw = widths.reduce((a, b) => a + b, 0) + sp * (ln.length - 1); let x = W / 2 - lw / 2;
@@ -873,8 +1020,8 @@ function drawCaption(it, t) {
   ctx.save();
   ctx.font = `${fw} ${size}px ${ff}`;
   const maxW = W * (center ? .82 : .8), lines = wrapLines(text.split(/\s+/), maxW).map(l => l.join(' '));
-  const lh = size * 1.14, th = lines.length * lh, x0 = center ? W / 2 : W * .09, y0 = center ? H / 2 - th / 2 : H * .86 - th;
-  if (!center && !inv) { const a = smooth((lt - .2) / .5) * out; ctx.fillStyle = lin(ctx.createLinearGradient(0, H * .5, 0, H), [[0, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${.6 * a})`]]); ctx.fillRect(0, H * .5, W, H * .5); }
+  const lh = size * 1.14, th = lines.length * lh, x0 = center ? W / 2 : W * .09, y0 = center ? H / 2 - th / 2 : S.capPos === 'top' ? H * .14 : S.capPos === 'mid' ? H / 2 - th / 2 : H * .86 - th;
+  if (!center && !inv && (!S.capPos || S.capPos === 'bottom')) { const a = smooth((lt - .2) / .5) * out; ctx.fillStyle = lin(ctx.createLinearGradient(0, H * .5, 0, H), [[0, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${.6 * a})`]]); ctx.fillRect(0, H * .5, W, H * .5); }
   ctx.textAlign = center ? 'center' : 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = size * .4;
   lines.forEach((ln, i) => {
     const a = Math.min(smooth((lt - .2 - i * .14) / .5), out), yy = y0 + i * lh + (1 - a) * size * .35;
@@ -960,14 +1107,15 @@ function render() {
   if (S.flash) drawFlash(t);
   if (S.bars) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H * .11); ctx.fillRect(0, H * .89, W, H * .11); }
   act.forEach(it => drawCaption(it, t));
+  drawOverlays(t);
   drawWatermark();
-  const fin = t < .35 ? 1 - t / .35 : 0, fout = t > total - .5 ? (t - (total - .5)) / .5 : 0, fa = Math.max(fin, fout);
+  const live = (S.playing || S.exporting) && S.fade !== false, fin = live && t < .35 ? 1 - t / .35 : 0, fout = live && t > total - .5 ? (t - (total - .5)) / .5 : 0, fa = Math.max(fin, fout);
   if (fa > 0) { ctx.fillStyle = `rgba(0,0,0,${clamp(fa, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
   syncUI();
 }
 function syncUI() {
   $('tc').textContent = fmtTC(S.t);
-  if (total > 0) $('scrub').value = Math.round(S.t / total * 1000);
+  if (total > 0) { $('scrub').value = Math.round(S.t / total * 1000); $('scrub').style.setProperty('--fill', (S.t / total * 100).toFixed(2) + '%'); }
   L.forEach(it => {
     const c = cardEls[it.sh.id]; if (!c) return;
     const inside = S.t >= it.start && S.t < it.end;
@@ -1110,7 +1258,7 @@ function renderShots() {
     const c = cardEls[id], o = before[id]; if (!c) return;
     if (!o) { c.classList.add('flip-in'); setTimeout(() => c.classList.remove('flip-in'), 600); return; }
     const n = c.getBoundingClientRect(), dx = o.left - n.left, dy = o.top - n.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-    c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: SP.soft.ms, easing: SP.soft.ease });
   });
 }
 function renderShotsRaw() {
@@ -1136,7 +1284,7 @@ function renderShotsRaw() {
       img ? h('img', { src: img.thumb, alt: '', class: (sh._seen !== sh.imgId ? 'fresh' : '') }) : h('div', { class: 'bd' + (sh.pending ? ' sk' : ''), style: `background:linear-gradient(135deg,${PALS[sh.palette % PALS.length][1]},${PALS[sh.palette % PALS.length][2]});` + (sh.pending ? shimmerDelay() : '') }),
       h('span', { class: 'idx mono', text: pad(i + 1) }), durLab, h('i', { class: 'prog' }));
     sh._seen = sh.imgId;
-    const nShots = S.shots.length, menuItems = () => [{ label: 'Move earlier', icon: ICON.left, disabled: i === 0, onSelect: () => moveShot(i, -1) }, { label: 'Move later', icon: ICON.right, disabled: i === nShots - 1, onSelect: () => moveShot(i, 1) }, { label: 'Set focus point', icon: ICON.target, disabled: title, onSelect: () => openFocus(sh) }, { label: 'Edit look', icon: ICON.target, onSelect: () => openAdjust(sh) }, { label: 'Duplicate', icon: ICON.copy, onSelect: () => { S.shots.splice(i + 1, 0, Object.assign({}, sh, { id: uid('s') })); renderShots(); touch(); } }, '-', { label: 'Remove', icon: ICON.trash, danger: true, hold: 700, onSelect: () => removeShot(i) }];
+    const nShots = S.shots.length, menuItems = () => [{ label: 'Move earlier', icon: ICON.left, disabled: i === 0, onSelect: () => moveShot(i, -1) }, { label: 'Move later', icon: ICON.right, disabled: i === nShots - 1, onSelect: () => moveShot(i, 1) }, { label: 'Set focus point', icon: ICON.target, disabled: title, onSelect: () => openFocus(sh) }, { label: 'Edit look', icon: ICON.target, onSelect: () => openAdjust(sh) }, { label: 'Record my voice', icon: ICON.plus, onSelect: () => openRecord(sh) }, ...(sh.audio ? [{ label: 'Remove voice', icon: ICON.copy, onSelect: () => { sh.audio = null; sh.audioBlob = null; sh.audioKey = ''; renderShots(); touch(); toast('Voice removed'); } }] : []), { label: 'Duplicate', icon: ICON.copy, onSelect: () => { S.shots.splice(i + 1, 0, Object.assign({}, sh, { id: uid('s') })); renderShots(); touch(); } }, '-', { label: 'Remove', icon: ICON.trash, danger: true, hold: 700, onSelect: () => removeShot(i) }];
     const more = h('button', { class: 'btn small more', type: 'button', 'aria-label': `More actions for shot ${i + 1}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: e => openMenu(e.currentTarget, menuItems(), e.detail === 0) }, svg(ICON.more, { width: 18, height: 18 }));
     const act = (label, fn, dis) => h('button', { class: 'btn small', type: 'button', onclick: fn, disabled: !!dis }, label);
     const card = h('article', { class: 'shot' }, thumb,
@@ -1625,7 +1773,11 @@ function initTheme() {
   const sync = () => { sw.checked = isLight(); if (meta) meta.content = isLight() ? '#e8eaee' : '#0d0e11'; };
   sync();
   sw.addEventListener('change', () => {
-    const v = sw.checked ? 'light' : 'dark'; root.setAttribute('data-theme', v); try { localStorage.setItem('rw-theme', v); } catch (e) { } sync(); render();
+    const v = sw.checked ? 'light' : 'dark', swap = () => { root.setAttribute('data-theme', v); try { localStorage.setItem('rw-theme', v); } catch (e) { } sync(); render(); };
+    if (document.startViewTransition && !RM.matches) {
+      const r = sw.getBoundingClientRect(); root.style.setProperty('--tx', Math.round(r.left + r.width / 2) + 'px'); root.style.setProperty('--ty', Math.round(r.top + r.height / 2) + 'px');
+      root.classList.add('vt'); const vt = document.startViewTransition(swap); vt.finished.finally(() => root.classList.remove('vt'));
+    } else swap();
   });
 }
 
@@ -1711,8 +1863,10 @@ function initTabs() {
   const visible = () => defs.filter(d => !d[3] || !d[3].hidden).map(d => d[0]);
   function show(id, focus) {
     if (!visible().includes(id)) id = 'idea'; const first = !place;
-    current = id;
+    current = id; const hOld = panes.offsetHeight;
     defs.forEach(d => { const on = d[0] === id, e = els[d[0]]; e.tab.setAttribute('aria-selected', String(on)); e.tab.tabIndex = on ? 0 : -1; e.pane.hidden = !on; });
+    const hNew = panes.offsetHeight;
+    if (!first && !RM.matches && panes.animate && Math.abs(hNew - hOld) > 2) { panes.style.overflow = 'hidden'; const an = panes.animate([{ height: hOld + 'px' }, { height: hNew + 'px' }], { duration: SP.soft.ms, easing: SP.soft.ease }); an.onfinish = an.oncancel = () => { panes.style.overflow = ''; }; }
     if (focus) els[id].tab.focus();
     if (!place) place = makePill(inner, () => [...inner.querySelectorAll('.tab:not([hidden])')], b => b.getAttribute('aria-selected') === 'true');
     else place(true);
@@ -1949,10 +2103,10 @@ const DB = {
   get(k) { return this.run('readonly', s => s.get(k)); },
   set(k, v) { return this.run('readwrite', s => s.put(v, k)); }
 };
-const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash'];
+const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade'];
 function readSettings() {
   const st = { format: S.format, idea: $('idea').value, script: $('script').value, topic: $('topic').value, wm: $('wm').value };
-  SETTING_SELECTS.concat(SETTING_RANGES).forEach(id => { st[id] = $(id).value; }); SETTING_CHECKS.forEach(id => { st[id] = $(id).checked; }); st.voiceName = S.voiceName || ''; st.mixSeed = S.mixSeed || 0;
+  SETTING_SELECTS.concat(SETTING_RANGES).forEach(id => { st[id] = $(id).value; }); SETTING_CHECKS.forEach(id => { st[id] = $(id).checked; }); st.voiceName = S.voiceName || ''; st.overlays = JSON.parse(JSON.stringify(S.overlays || [])); st.mixSeed = S.mixSeed || 0;
   return st;
 }
 function applySettings(st) {
@@ -1962,6 +2116,7 @@ function applySettings(st) {
   ['idea', 'script', 'topic', 'wm'].forEach(id => { if (typeof st[id] === 'string') $(id).value = st[id]; }); S.wm = $('wm').value;
   if (st.voiceName && $('voiceName') && [...$('voiceName').options].some(o => o.value === st.voiceName)) { $('voiceName').value = st.voiceName; S.voiceName = st.voiceName; }
   if (st.mixSeed != null) S.mixSeed = st.mixSeed | 0;
+  if (Array.isArray(st.overlays)) { S.overlays = JSON.parse(JSON.stringify(st.overlays)); renderOverlays(); }
   if (st.format && FORMATS[st.format]) setFormat(st.format);
 }
 let saveTimer = 0, saveBusy = false;
@@ -1973,8 +2128,8 @@ async function saveProject() {
     await DB.set('project', { v: 1, savedAt: Date.now(), settings: readSettings(), shots, images, sources: S.sources || [], music: FX.music.blob ? { blob: FX.music.blob, name: FX.music.name } : null });
   } catch (e) { } finally { saveBusy = false; }
 }
-async function restoreProject() {
-  let p; try { p = await DB.get('project'); } catch (e) { return false; }
+async function restoreProject(given) {
+  let p = given; if (!p) { try { p = await DB.get('project'); } catch (e) { return false; } }
   if (!p || !Array.isArray(p.shots) || !(p.shots.length || (p.images || []).length)) return false;
   pause(); const map = {}, imgs = [];
   for (const rec of p.images || []) { try { const im = await importFile(new File([rec.blob], rec.name || 'image.jpg', { type: rec.blob.type || 'image/jpeg' })); im.name = rec.name; if (rec.credit) im.credit = rec.credit; imgs.push(im); map[rec.id] = im.id; } catch (e) { } }
@@ -1983,7 +2138,7 @@ async function restoreProject() {
   if (p.music && p.music.blob) { try { await setMusic(p.music.blob, p.music.name, false); } catch (e) { } }
   if (p.settings) applySettings(p.settings);
   for (const s of S.shots) {
-    if (s.audioBlob && s.audioKey === (s.say || '').trim()) { try { s.audio = await audio().decodeAudioData(await s.audioBlob.arrayBuffer()); } catch (e) { s.audio = null; s.audioBlob = null; s.audioKey = ''; } }
+    if (s.audioBlob && (s.audioKey === (s.say || '').trim() || /^rec:/.test(s.audioKey))) { try { s.audio = await audio().decodeAudioData(await s.audioBlob.arrayBuffer()); } catch (e) { s.audio = null; s.audioBlob = null; s.audioKey = ''; } }
     else { s.audioBlob = null; s.audioKey = ''; }
   }
   S.t = 0; renderShots(); touch(); Hist.reset(); return true;
@@ -1991,18 +2146,18 @@ async function restoreProject() {
 function schedSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveProject, 900); }
 function newProject() {
   pause(); S.sample = false; S.shots = []; S.images = []; S.sources = []; S.t = 0;
-  ['idea', 'script', 'topic'].forEach(id => { $(id).value = ''; }); renderShots(); touch(); status(''); toast('New project. Undo brings the old one back.');
+  ['idea', 'script', 'topic'].forEach(id => { $(id).value = ''; }); S.overlays = []; renderOverlays(); renderShots(); touch(); status(''); toast('New project. Undo brings the old one back.');
 }
 
 /* ----- undo and redo ----- */
 const Hist = {
   past: [], future: [], cur: null, timer: 0,
-  sig() { return JSON.stringify(S.shots.map(s => { const o = Object.assign({}, s); delete o.audio; delete o.audioBlob; delete o._seen; delete o.pending; return o; })) + '|' + S.images.map(i => i.id).join(','); },
-  snap() { return { sig: this.sig(), shots: S.shots.map(s => Object.assign({}, s)), images: S.images.slice(), sources: (S.sources || []).slice() }; },
+  sig() { return JSON.stringify(S.shots.map(s => { const o = Object.assign({}, s); delete o.audio; delete o.audioBlob; delete o._seen; delete o.pending; return o; })) + '|' + S.images.map(i => i.id).join(',') + '|' + JSON.stringify(S.overlays || []); },
+  snap() { return { sig: this.sig(), shots: S.shots.map(s => Object.assign({}, s)), images: S.images.slice(), sources: (S.sources || []).slice(), overlays: JSON.parse(JSON.stringify(S.overlays || [])) }; },
   reset() { this.past = []; this.future = []; this.cur = this.snap(); this.ui(); },
   check() { if (building || S.exporting) return; if (!this.cur) { this.cur = this.snap(); return; } const sg = this.sig(); if (sg === this.cur.sig) return; this.past.push(this.cur); if (this.past.length > 60) this.past.shift(); this.cur = this.snap(); this.future = []; this.ui(); },
   sched() { clearTimeout(this.timer); this.timer = setTimeout(() => this.check(), 400); },
-  apply(s) { pause(); S.shots = s.shots.map(x => Object.assign({}, x, { pending: false })); S.images = s.images.slice(); S.sources = s.sources.slice(); S.t = Math.min(S.t, 1e9); renderShots(); touch(); this.ui(); },
+  apply(s) { pause(); S.shots = s.shots.map(x => Object.assign({}, x, { pending: false })); S.images = s.images.slice(); S.sources = s.sources.slice(); S.overlays = JSON.parse(JSON.stringify(s.overlays || [])); renderOverlays(); S.t = Math.min(S.t, 1e9); renderShots(); touch(); this.ui(); },
   undo() { clearTimeout(this.timer); this.check(); if (!this.past.length) { toast('Nothing to undo'); return; } this.future.push(this.cur); this.cur = this.past.pop(); this.apply(this.cur); toast('Undone'); },
   redo() { clearTimeout(this.timer); this.check(); if (!this.future.length) { toast('Nothing to redo'); return; } this.past.push(this.cur); this.cur = this.future.pop(); this.apply(this.cur); toast('Redone'); },
   ui() { const u = $('undoBtn'), r = $('redoBtn'); if (u) u.disabled = !this.past.length; if (r) r.disabled = !this.future.length; }
@@ -2108,6 +2263,11 @@ function initFX2() {
   const menuB = ib('menuBtn', 'More', ICON.menu, e => openMenu(e.currentTarget, [
     { label: 'New project', icon: ICON.plus, onSelect: newProject },
     { label: 'Quick tour', icon: ICON.help, onSelect: startTour },
+    { label: 'Save project file', icon: ICON.share, onSelect: saveProjectFile },
+    { label: 'Open project file', icon: ICON.plus, onSelect: pickProjectFile },
+    ...(INSTALL ? [{ label: 'Install app', icon: ICON.plus, onSelect: () => { INSTALL.prompt(); INSTALL = null; } }] : []),
+    { label: 'Help and FAQ', icon: ICON.help, onSelect: openHelp },
+    { label: 'Privacy and credits', icon: ICON.help, onSelect: openPrivacy },
     { label: 'Keyboard shortcuts', icon: ICON.help, onSelect: openShortcuts }
   ], e.detail === 0)); menuB.setAttribute('aria-haspopup', 'menu'); menuB.setAttribute('aria-expanded', 'false');
   tools.append(undoB, redoB, menuB); meta.after(tools); Hist.ui();
@@ -2279,31 +2439,6 @@ function perfCheck() {
   el.textContent = bad ? `This device needs about ${Math.round(ms)} ms per frame and ${S.fps} fps allows ${Math.round(need)} ms, so the export may look choppy. Try 30 fps or 720p, or export on a faster device.` : `Your device renders a frame in about ${Math.max(1, Math.round(ms))} ms, so ${S.res}p at ${S.fps} fps should export smoothly.`;
   el.classList.toggle('warn', bad);
 }
-function openAdjust(sh) {
-  pause(); const it = L.find(x => x.sh === sh); if (it) { S.t = it.start + Math.min(1.2, sh.dur * .4); render(); }
-  sh.adj = Object.assign({ b: 100, c: 100, s: 100, bl: 0, flip: false }, sh.adj || {});
-  const rows = [['b', 'Brightness', 50, 150, 1, v => v + '%'], ['c', 'Contrast', 50, 150, 1, v => v + '%'], ['s', 'Colour', 0, 200, 1, v => v + '%'], ['bl', 'Blur', 0, 8, .5, v => v + ' px']];
-  const box = h('div', { class: 'dlg-box' }, h('strong', { text: 'Edit this shot' }), h('span', { class: 'note', text: FILTER_OK ? 'The preview behind updates as you drag.' : 'This browser cannot apply brightness, contrast, colour or blur live. Flip and camera still work.' }));
-  rows.forEach(([k, lab, mn, mx, st, fmt]) => {
-    const out = h('output', { class: 'mono val', text: fmt(sh.adj[k]) }), inp = h('input', { type: 'range', min: mn, max: mx, step: st, value: sh.adj[k], 'aria-label': lab });
-    inp.addEventListener('input', () => { sh.adj[k] = +inp.value; out.textContent = fmt(sh.adj[k]); render(); });
-    box.append(h('label', { class: 'adj' }, h('span', { class: 'lab-row' }, lab, out), inp));
-  });
-  const flip = h('input', { type: 'checkbox', id: 'adjFlip' }); flip.checked = !!sh.adj.flip; flip.addEventListener('change', () => { sh.adj.flip = flip.checked; render(); });
-  box.append(h('label', { class: 'check', for: 'adjFlip' }, flip, ' Flip left to right'));
-  const mv = h('select', { id: 'adjMove', 'aria-label': 'Camera move' }); MOVES.forEach(([v, t]) => mv.append(h('option', { value: v, text: t }))); mv.value = sh.move; mv.addEventListener('change', () => { sh.move = mv.value; render(); });
-  box.append(h('label', { class: 'adj' }, 'Camera move', mv));
-  const kk = h('input', { type: 'range', min: .2, max: 1.6, step: .05, value: sh.k, 'aria-label': 'Move strength' }); kk.addEventListener('input', () => { sh.k = +kk.value; render(); });
-  box.append(h('label', { class: 'adj' }, 'Move strength', kk));
-  const close = () => { closeDlg(dlg); document.removeEventListener('keydown', key, true); const a = sh.adj; if (a.b === 100 && a.c === 100 && a.s === 100 && !a.bl && !a.flip) delete sh.adj; renderShots(); touch(); };
-  const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
-  box.append(h('div', { class: 'row' },
-    h('button', { class: 'btn small', type: 'button', onclick: () => { sh.adj = { b: 100, c: 100, s: 100, bl: 0, flip: false }; close(); toast('Edits reset'); } }, 'Reset'),
-    h('button', { class: 'btn small', type: 'button', onclick: () => { const a = Object.assign({}, sh.adj); S.shots.forEach(x => { x.adj = Object.assign({}, a); }); close(); toast('Applied to all shots'); } }, 'Apply to all'),
-    h('button', { class: 'btn primary small', type: 'button', id: 'adjDone', onclick: close }, 'Done')));
-  const dlg = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Edit shot' }, box);
-  document.body.append(dlg); document.addEventListener('keydown', key, true); setTimeout(() => $('adjDone').focus(), 30);
-}
 function initPro() {
   const sel = (id, fn) => $(id).addEventListener('change', e => { fn(e.target); touch(); });
   sel('resSel', el => { S.res = el.value; setFormat(S.format); perfCheck(); });
@@ -2369,6 +2504,274 @@ function initAuto() {
   });
 }
 
+
+/* ===== spring motion engine (Framer-Motion style, no dependency) ===== */
+const SP = (() => {
+  const ok = !!(window.CSS && CSS.supports && CSS.supports('animation-timing-function', 'linear(0, 1)'));
+  const curve = (k, c) => {
+    let x = 0, v = 0, t = 0, end = 0; const dt = 1 / 120, pts = [];
+    for (let i = 0; i < 1500; i++) { v += (-k * (x - 1) - c * v) * dt; x += v * dt; t += dt; if (i % 4 === 0) pts.push(x); if (Math.abs(x - 1) < .0015 && Math.abs(v) < .01) { end = t; break; } }
+    pts.push(1);
+    return { ease: ok ? 'linear(0, ' + pts.map(p => p.toFixed(3)).join(', ') + ')' : 'cubic-bezier(.34,1.3,.64,1)', ms: Math.round(Math.max(.25, end || t) * 1000) };
+  };
+  return { bouncy: curve(330, 19), soft: curve(200, 27), snappy: curve(560, 34) };
+})();
+(function springVars() {
+  const r = document.documentElement.style;
+  r.setProperty('--spring', SP.bouncy.ease); r.setProperty('--spring-d', SP.bouncy.ms + 'ms');
+  r.setProperty('--soft', SP.soft.ease); r.setProperty('--soft-d', SP.soft.ms + 'ms');
+})();
+function initMotion() {
+  const root = document.documentElement;
+  /* press and release with a spring, like whileTap */
+  const PRESS = '.btn:not(:disabled):not(.hold), .chip, .tabs button, .seg button, .heart, .tool';
+  let held = null, heldAnim = null;
+  const letGo = () => {
+    if (!held) return; const el = held, from = getComputedStyle(el).scale; held = null;
+    if (heldAnim) heldAnim.cancel(); heldAnim = null;
+    el.animate([{ scale: from === 'none' ? '1' : from }, { scale: '1' }], { duration: SP.bouncy.ms, easing: SP.bouncy.ease });
+  };
+  document.addEventListener('pointerdown', e => {
+    if (RM.matches) return; const el = e.target.closest && e.target.closest(PRESS); if (!el || !el.animate) return;
+    held = el; heldAnim = el.animate([{ scale: '1' }, { scale: el.matches('.icon, .tool, .heart') ? '.86' : '.94' }], { duration: 110, easing: 'ease-out', fill: 'forwards' });
+  }, true);
+  ['pointerup', 'pointercancel', 'dragstart'].forEach(ev => document.addEventListener(ev, letGo, true));
+  /* light that follows the pointer across panels, like a hover spotlight */
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return; const p = e.target.closest && e.target.closest('.panel, .shots'); if (!p) return;
+    const r = p.getBoundingClientRect(); p.style.setProperty('--mx', (e.clientX - r.left) + 'px'); p.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+  /* smooth theme crossfade */
+  let tm = 0; new MutationObserver(() => { if (root.classList.contains('vt')) return; root.classList.add('theming'); clearTimeout(tm); tm = setTimeout(() => root.classList.remove('theming'), 480); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+}
+
+
+/* ===== essentials, fix-it tools, overlays ===== */
+const DEF_ADJ = { b: 100, c: 100, s: 100, bl: 0, flip: false, sepia: 0, gray: 0, hue: 0 };
+const ADJ_PRESETS = [['Original', {}], ['Vivid', { c: 112, s: 145 }], ['Warm', { sepia: 22, s: 118, hue: -8, b: 103 }], ['Cool', { hue: 14, s: 96, b: 102 }], ['Black and white', { gray: 100, c: 118 }], ['Faded', { c: 84, b: 108, s: 78 }], ['Dramatic', { c: 138, b: 92, s: 112 }]];
+const FIT_OPTS = [['fill', 'Fill the frame'], ['fit', 'Fit the whole picture (blurred sides)']];
+function adjIsDefault(a) { return Object.keys(DEF_ADJ).every(k => (a[k] || 0) === (DEF_ADJ[k] || 0) || (['b', 'c', 's'].includes(k) && a[k] === 100) || (k === 'flip' && !a.flip)); }
+function openAdjust(sh) {
+  pause(); const it = L.find(x => x.sh === sh); if (it) { S.t = it.start + Math.min(1.2, sh.dur * .4); render(); }
+  sh.adj = Object.assign({}, DEF_ADJ, sh.adj || {});
+  const rows = [['b', 'Brightness', 50, 150, 1, v => v + '%'], ['c', 'Contrast', 50, 150, 1, v => v + '%'], ['s', 'Colour', 0, 200, 1, v => v + '%'], ['sepia', 'Warm tint', 0, 100, 1, v => v + '%'], ['hue', 'Hue shift', -40, 40, 1, v => v + '°'], ['bl', 'Blur', 0, 8, .5, v => v + ' px']];
+  const box = h('div', { class: 'dlg-box' }, h('strong', { text: 'Edit this shot' }), h('span', { class: 'note', text: FILTER_OK ? 'The preview behind updates as you drag.' : 'This browser cannot apply colour filters live. Flip, fit and camera still work.' }));
+  const ctrls = [], chips = h('div', { class: 'chips' });
+  const syncAll = () => ctrls.forEach(c => { c.inp.value = sh.adj[c.k]; c.out.textContent = c.fmt(sh.adj[c.k]); });
+  ADJ_PRESETS.forEach(([name, p]) => chips.append(h('button', { class: 'chip', type: 'button', onclick: () => { sh.adj = Object.assign({}, DEF_ADJ, p, { flip: sh.adj.flip }); syncAll(); render(); } }, name)));
+  box.append(chips);
+  rows.forEach(([k, lab, mn, mx, st, fmt]) => {
+    const out = h('output', { class: 'mono val', text: fmt(sh.adj[k]) }), inp = h('input', { type: 'range', min: mn, max: mx, step: st, value: sh.adj[k], 'aria-label': lab });
+    inp.addEventListener('input', () => { sh.adj[k] = +inp.value; out.textContent = fmt(sh.adj[k]); render(); });
+    ctrls.push({ k, inp, out, fmt }); box.append(h('label', { class: 'adj' }, h('span', { class: 'lab-row' }, lab, out), inp));
+  });
+  const flip = h('input', { type: 'checkbox', id: 'adjFlip' }); flip.checked = !!sh.adj.flip; flip.addEventListener('change', () => { sh.adj.flip = flip.checked; render(); });
+  box.append(h('label', { class: 'check', for: 'adjFlip' }, flip, ' Flip left to right'));
+  const fit = h('select', { id: 'adjFit', 'aria-label': 'Picture fit' }); FIT_OPTS.forEach(([v, t]) => fit.append(h('option', { value: v, text: t }))); fit.value = sh.fit === 'fit' ? 'fit' : 'fill'; fit.addEventListener('change', () => { sh.fit = fit.value; render(); });
+  box.append(h('label', { class: 'adj' }, 'Picture fit', fit));
+  const mv = h('select', { id: 'adjMove', 'aria-label': 'Camera move' }); MOVES.forEach(([v, t]) => mv.append(h('option', { value: v, text: t }))); mv.value = sh.move; mv.addEventListener('change', () => { sh.move = mv.value; render(); });
+  box.append(h('label', { class: 'adj' }, 'Camera move', mv));
+  const kk = h('input', { type: 'range', min: .2, max: 1.6, step: .05, value: sh.k, 'aria-label': 'Move strength' }); kk.addEventListener('input', () => { sh.k = +kk.value; render(); });
+  box.append(h('label', { class: 'adj' }, 'Move strength', kk));
+  const close = () => { closeDlg(dlg); document.removeEventListener('keydown', key, true); if (adjIsDefault(sh.adj)) delete sh.adj; renderShots(); touch(); };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  box.append(h('div', { class: 'row' },
+    h('button', { class: 'btn small', type: 'button', onclick: () => { sh.adj = Object.assign({}, DEF_ADJ); sh.fit = 'fill'; close(); toast('Edits reset'); } }, 'Reset'),
+    h('button', { class: 'btn small', type: 'button', onclick: () => { const a = Object.assign({}, sh.adj); S.shots.forEach(x => { x.adj = Object.assign({}, a); }); close(); toast('Applied to all shots'); } }, 'Apply to all'),
+    h('button', { class: 'btn primary small', type: 'button', id: 'adjDone', onclick: close }, 'Done')));
+  const dlg = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Edit shot' }, box);
+  document.body.append(dlg); document.addEventListener('keydown', key, true); setTimeout(() => $('adjDone').focus(), 30);
+}
+
+/* generic dialog helper */
+function openInfo(title, nodes, label) {
+  const close = () => { closeDlg(dlg); document.removeEventListener('keydown', key, true); }, key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  const dlg = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('div', { class: 'dlg-box wide' }, h('strong', { text: title }), ...nodes, h('div', { class: 'row' }, h('button', { class: 'btn primary small', type: 'button', id: 'infoDone', onclick: close }, label || 'Done'))));
+  document.body.append(dlg); document.addEventListener('keydown', key, true); setTimeout(() => $('infoDone').focus(), 30); return close;
+}
+function openHelp() {
+  const qa = [['How do I make a video?', 'Type an idea or script, add pictures, then press Auto-arrange. Or open the Auto tab, type a topic and press Make the whole video.'],
+    ['Why does exporting take as long as the video?', 'The video is recorded live from the preview, so a 30 second video takes about 30 seconds. Keep this screen open while it records.'],
+    ['Where is my work saved?', 'On this device, automatically. Use Save project file in the menu to keep a copy or move it to another device.'],
+    ['The video looks wrong. What now?', 'Press Check my video under the shots. It finds dark pictures, cropped pictures, short or long shots and fixes them. Edit look in a shot menu changes colour and fit.'],
+    ['Can I add subtitles to another site?', 'Yes. Subtitles (.srt) in the shot tools downloads a standard subtitle file.'],
+    ['Does it cost anything?', 'The editor, the painters, research and images are free. AI video clips use your OpenRouter credits only when you press the clip button.']];
+  openInfo('Help', [h('div', { class: 'faq' }, ...qa.flatMap(([q, a]) => [h('b', { text: q }), h('p', { text: a })]))]);
+}
+function openPrivacy() {
+  const credits = []; (S.sources || []).forEach(s => credits.push(`${s.title} (${s.license || 'see page'})`)); S.images.forEach(i => { if (i.credit) credits.push(`${i.credit.title || i.name} by ${i.credit.author || 'unknown'}, ${i.credit.license || ''}`); });
+  openInfo('Privacy and credits', [h('p', { text: 'Your pictures, shots and voice recordings stay on this device. Only text for research, image searches, voices and AI clips is sent to this app\'s own server, which passes it on to Wikipedia, Wikimedia Commons, Openverse, the voice model and OpenRouter.' }), h('p', { text: 'Photos from the web keep their licences. Credit the authors where the licence asks for it.' }), h('b', { text: 'Credits in this project' }), h('ul', { class: 'credits' }, ...(credits.length ? credits.slice(0, 40).map(c => h('li', { text: c })) : [h('li', { text: 'None yet.' })]))]);
+}
+let INSTALL = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; }); window.addEventListener('appinstalled', () => { INSTALL = null; toast('Installed'); });
+let lastErr = 0; const onErr = () => { const n = Date.now(); if (n - lastErr < 5000) return; lastErr = n; toast('Something went wrong. Your project is saved, so you can keep going.'); };
+window.addEventListener('error', onErr); window.addEventListener('unhandledrejection', onErr);
+
+/* project file */
+const b2d = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+const d2b = async d => (await fetch(d)).blob();
+async function saveProjectFile() {
+  if (S.sample || !S.shots.length) { toast('Make something first, then save it'); return; }
+  toast('Packing your project...');
+  const images = []; for (const i of S.images.filter(x => x.blob)) images.push({ id: i.id, name: i.name, credit: i.credit || null, data: await b2d(i.blob) });
+  const shots = []; for (const s0 of S.shots) { const o = Object.assign({}, s0); delete o.audio; delete o.pending; delete o._seen; if (o.audioBlob) o.audioBlob = await b2d(o.audioBlob); shots.push(o); }
+  const music = FX.music.blob ? { data: await b2d(FX.music.blob), name: FX.music.name } : null;
+  const blob = new Blob([JSON.stringify({ app: 'reelwright', v: 1, settings: readSettings(), shots, images, sources: S.sources || [], music })], { type: 'application/json' });
+  await saveBlob(blob, 'my-project.reelwright', { textContent: '' }, 'download'); toast('Project file saved');
+}
+async function openProjectFile(file) {
+  let j; try { j = JSON.parse(await file.text()); } catch (e) { toast('That is not a Reelwright project file'); return; }
+  if (!j || j.app !== 'reelwright' || !Array.isArray(j.shots)) { toast('That is not a Reelwright project file'); return; }
+  try {
+    const images = []; for (const r of j.images || []) images.push({ id: r.id, name: r.name, credit: r.credit, blob: await d2b(r.data) });
+    const shots = []; for (const s0 of j.shots) { const o = Object.assign({}, s0); if (typeof o.audioBlob === 'string') o.audioBlob = await d2b(o.audioBlob); shots.push(o); }
+    const music = j.music ? { blob: await d2b(j.music.data), name: j.music.name } : null;
+    const ok = await restoreProject({ shots, images, sources: j.sources || [], settings: j.settings, music }); if (ok) { schedSave(); toast('Project opened'); } else toast('That project file is empty');
+  } catch (e) { toast('Could not open that file'); }
+}
+function pickProjectFile() { const inp = h('input', { type: 'file', accept: '.reelwright,application/json', style: 'display:none' }); inp.addEventListener('change', () => { if (inp.files[0]) openProjectFile(inp.files[0]); inp.remove(); }); document.body.append(inp); inp.click(); }
+
+/* subtitles and stills */
+const p2 = n => String(n).padStart(2, '0');
+const srtTime = t => { const ms = Math.max(0, Math.round(t * 1000)); return `${p2(Math.floor(ms / 3600000))}:${p2(Math.floor(ms / 60000) % 60)}:${p2(Math.floor(ms / 1000) % 60)},${String(ms % 1000).padStart(3, '0')}`; };
+function buildSRT() {
+  let n = 1, out = '';
+  L.forEach(it => {
+    const sh = it.sh, text = ((sh.say || sh.caption) || '').trim(); if (!text) return;
+    const words = text.split(/\s+/), chunks = []; for (let i = 0; i < words.length; i += 12) chunks.push(words.slice(i, i + 12).join(' '));
+    const a = it.start + .1, b = Math.max(a + .6, Math.min(it.end, it.start + sh.dur) - .05), step = (b - a) / chunks.length;
+    chunks.forEach((c, i) => { out += `${n++}\n${srtTime(a + i * step)} --> ${srtTime(a + (i + 1) * step - .02)}\n${c}\n\n`; });
+  });
+  return out;
+}
+function downloadSRT() { const s = buildSRT(); if (!s) { toast('Add captions or narration first'); return; } saveBlob(new Blob([s], { type: 'application/x-subrip' }), 'subtitles.srt', { textContent: '' }, 'download'); toast('Subtitles saved'); }
+function saveFrame() { pause(); render(); cv.toBlob(b => { if (b) { saveBlob(b, 'reelwright-frame.png', { textContent: '' }, 'download'); toast('Frame saved'); } }, 'image/png'); }
+
+/* text overlays */
+const OV_POS = { tl: [.08, .1, 'left'], tc: [.5, .1, 'center'], tr: [.92, .1, 'right'], ml: [.08, .5, 'left'], mc: [.5, .5, 'center'], mr: [.92, .5, 'right'], bl: [.08, .9, 'left'], bc: [.5, .9, 'center'], br: [.92, .9, 'right'] };
+const OV_NAMES = { tl: 'Top left', tc: 'Top centre', tr: 'Top right', ml: 'Middle left', mc: 'Centre', mr: 'Middle right', bl: 'Bottom left', bc: 'Bottom centre', br: 'Bottom right' };
+const OV_COL = { white: '#ffffff', amber: '#ffc062', black: '#0b0b0b', mint: '#a8f0d1', pink: '#ffb3d1' };
+const FONT_NAMES = { integral: 'Integral', montserrat: 'Montserrat', poppins: 'Poppins', helvetica: 'Helvetica', inter: 'Inter', abril: 'Abril Fatface', couture: 'Couture', thunder: 'Thunder', lemon: 'Lemon Milk', gerbil: 'Gerbil' };
+function drawOverlays(t) {
+  (S.overlays || []).forEach(o => {
+    const dur = o.dur || 3, lt = t - o.start; if (lt < 0 || lt > dur || !o.text) return;
+    const a = Math.min(smooth(lt / .35), 1 - smooth((lt - (dur - .35)) / .3)), pos = OV_POS[o.pos] || OV_POS.mc, f = CAP_FONTS[o.font] || CAP_FONTS.montserrat;
+    const size = Math.round(Math.min(W, H) * .07 * (o.size || 1) * f[3]); ctx.save(); ctx.font = `${f[0]} ${size}px ${f[1]}`; ctx.textAlign = pos[2]; ctx.textBaseline = 'top';
+    const text = f[2] ? o.text.toUpperCase() : o.text, lines = wrapLines(text.split(/\s+/), W * .84).map(l => l.join(' ')), lh = size * 1.15, th = lines.length * lh;
+    const y0 = pos[1] === .5 ? H * .5 - th / 2 : pos[1] < .5 ? H * pos[1] : H * pos[1] - th, x = W * pos[0];
+    lines.forEach((ln, i) => {
+      const yy = y0 + i * lh + (1 - a) * size * .4, lw = ctx.measureText(ln).width, bx = pos[2] === 'center' ? x - lw / 2 : pos[2] === 'right' ? x - lw : x;
+      if (o.color === 'invert') inkInverted({ x: bx, y: yy, w: lw, h: size }, a, c => { ctx.fillStyle = c; ctx.fillText(ln, x, yy); });
+      else { ctx.globalAlpha = a; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = size * .3; ctx.fillStyle = OV_COL[o.color] || '#fff'; ctx.fillText(ln, x, yy); }
+    });
+    ctx.restore();
+  });
+}
+function renderOverlays() {
+  const box = $('ovList'); if (!box) return; box.textContent = '';
+  (S.overlays || []).forEach((o, i) => box.append(h('button', { class: 'chip', type: 'button', onclick: () => openOverlay(i) }, `${(o.text || '').slice(0, 22)} · ${o.start.toFixed(1)}s`)));
+}
+function openOverlay(idx) {
+  pause(); S.overlays = S.overlays || []; const isNew = idx == null, o = isNew ? { text: 'Your text', font: 'montserrat', size: 1, pos: 'mc', color: 'invert', start: Math.round(S.t * 10) / 10, dur: 3 } : S.overlays[idx], backup = Object.assign({}, o);
+  if (isNew) S.overlays.push(o); const live = () => { S.t = clamp(o.start + .6, 0, Math.max(0, total - .01)); render(); };
+  const field = (lab, el) => h('label', { class: 'adj' }, lab, el), sel = (id, opts, val, fn) => { const s = h('select', { id }); opts.forEach(([v, t]) => s.append(h('option', { value: v, text: t }))); s.value = val; s.addEventListener('change', () => { fn(s.value); live(); }); return s; };
+  const text = h('input', { type: 'text', id: 'ovText', maxlength: 80, value: o.text }); text.addEventListener('input', () => { o.text = text.value; live(); });
+  const mk = (id, mn, mx, st, v, fn) => { const r = h('input', { type: 'range', id, min: mn, max: mx, step: st, value: v }); r.addEventListener('input', () => { fn(+r.value); live(); }); return r; };
+  const close = () => { closeDlg(dlg); document.removeEventListener('keydown', key, true); renderOverlays(); touch(); }, key = e => { if (e.key === 'Escape') { e.preventDefault(); cancel(); } };
+  const cancel = () => { if (isNew) S.overlays.splice(S.overlays.indexOf(o), 1); else Object.assign(o, backup); close(); };
+  const box = h('div', { class: 'dlg-box' }, h('strong', { text: isNew ? 'Add text' : 'Edit text' }), field('Text', text),
+    field('Font', sel('ovFont', Object.entries(FONT_NAMES), o.font, v => { o.font = v; })), field('Size', mk('ovSize', .5, 2.2, .05, o.size, v => { o.size = v; })),
+    field('Position', sel('ovPos', Object.entries(OV_NAMES), o.pos, v => { o.pos = v; })),
+    field('Colour', sel('ovColor', [['invert', 'Inverted (opposite of the video)'], ['white', 'White'], ['amber', 'Amber'], ['black', 'Black'], ['mint', 'Mint'], ['pink', 'Pink']], o.color, v => { o.color = v; })),
+    field('Starts at (seconds)', mk('ovStart', 0, Math.max(1, Math.floor(total)), .1, o.start, v => { o.start = v; })), field('Stays for (seconds)', mk('ovDur', .8, 12, .1, o.dur, v => { o.dur = v; })),
+    h('div', { class: 'row' }, ...(isNew ? [] : [h('button', { class: 'btn small', type: 'button', onclick: () => { S.overlays.splice(S.overlays.indexOf(o), 1); close(); toast('Text removed'); } }, 'Delete')]),
+      h('button', { class: 'btn small', type: 'button', onclick: cancel }, 'Cancel'), h('button', { class: 'btn primary small', type: 'button', id: 'ovSave', onclick: close }, 'Save')));
+  const dlg = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Text overlay' }, box); document.body.append(dlg); document.addEventListener('keydown', key, true); live(); setTimeout(() => text.focus(), 30);
+}
+
+/* fix-it tools */
+function setAdj(sh, p) { sh.adj = Object.assign({}, DEF_ADJ, sh.adj || {}, p); }
+function imgLuma(img) { try { capCx.drawImage(img.src, 0, 0, 8, 8); const d = capCx.getImageData(0, 0, 8, 8).data; let s2 = 0; for (let i = 0; i < d.length; i += 4) s2 += (d[i] * .2126 + d[i + 1] * .7152 + d[i + 2] * .0722) / 255; return s2 / 64; } catch (e) { return .5; } }
+function fitToLength(target) {
+  if (!S.shots.length) return; const min = s => s.audio ? s.audio.duration / (S.narrSpeed || 1) + .5 : 1.2;
+  const ov = Math.max(0, S.shots.reduce((a, s) => a + s.dur, 0) - total), goal = target + ov;
+  for (let pass = 0; pass < 6; pass++) { const cur = S.shots.reduce((a, s) => a + s.dur, 0); if (Math.abs(cur - goal) < .25) break; const f = goal / cur; S.shots.forEach(s => { s.dur = clamp(Math.round(s.dur * f * 10) / 10, min(s), 30); }); }
+  renderShots(); touch();
+}
+function findIssues() {
+  const out = [], arF = W / H, mvs = MOVES.map(m => m[0]).filter(m => m !== 'float');
+  S.shots.forEach((sh, i) => {
+    const n = i + 1, img = S.images.find(x => x.id === sh.imgId), need = sh.audio ? sh.audio.duration / (S.narrSpeed || 1) + .5 : 0;
+    if (need && sh.dur < need) out.push({ t: `Shot ${n}: the voice is longer than the shot.`, fix: () => { sh.dur = clamp(Math.ceil(need * 2) / 2, 1.5, 30); } });
+    else if (!need && sh.dur < 1.5) out.push({ t: `Shot ${n} is very short (${sh.dur.toFixed(1)} s).`, fix: () => { sh.dur = 2.5; } });
+    else if (!need && sh.dur > 8) out.push({ t: `Shot ${n} is ${sh.dur.toFixed(1)} s with no voice, so it may drag.`, fix: () => { sh.dur = 6; } });
+    if (i > 0 && S.shots[i - 1].move === sh.move && sh.move !== 'float') out.push({ t: `Shots ${n - 1} and ${n} use the same camera move.`, fix: () => { const pv = S.shots[i - 1].move, nx = S.shots[i + 1] && S.shots[i + 1].move; sh.move = mvs.find(m => m !== pv && m !== nx && m !== sh.move) || mvs[0]; } });
+    if (img) {
+      const l = imgLuma(img), ar = img.w / img.h, cropv = 1 - Math.min(ar / arF, arF / ar), small = Math.min(img.w, img.h) < 500;
+      if (l < .2 && !(sh.adj && sh.adj.b > 110)) out.push({ t: `Shot ${n} looks very dark.`, fix: () => setAdj(sh, { b: 130, c: 105 }) });
+      else if (l > .86 && !(sh.adj && sh.adj.b < 95)) out.push({ t: `Shot ${n} looks very bright.`, fix: () => setAdj(sh, { b: 88, c: 106 }) });
+      if (cropv > .5 && sh.fit !== 'fit') out.push({ t: `Shot ${n}: the picture is cropped a lot to fill the frame.`, fix: () => { sh.fit = 'fit'; } });
+      else if (small && sh.k > .6) out.push({ t: `Shot ${n}: the picture is small and may look soft when zoomed.`, fix: () => { sh.k = .5; } });
+    }
+  });
+  const used = {}; S.shots.forEach((sh, i) => { if (sh.imgId) (used[sh.imgId] = used[sh.imgId] || []).push(i + 1); });
+  Object.values(used).filter(a => a.length > 1).forEach(a => out.push({ t: `Shots ${a.join(' and ')} use the same picture. Swap one for variety.`, fix: null }));
+  if (S.shots.length && (!S.score || S.score === 'off') && !S.shots.some(s => s.audio)) out.push({ t: 'The video has no sound at all.', fix: () => applySettings({ score: 'calm' }) });
+  if (total > 90) out.push({ t: `The video is ${Math.round(total)} s long. Shorter videos are watched to the end more often.`, fix: () => fitToLength(60) });
+  return out;
+}
+function openCheck() {
+  if (!S.shots.length) { toast('Add some shots first'); return; } pause();
+  const list = h('div', { class: 'issues' }), done = () => { renderShots(); touch(); };
+  const draw = () => {
+    list.textContent = ''; const issues = findIssues();
+    if (!issues.length) list.append(h('p', { class: 'ok', text: 'Nothing to fix. This video looks good.' }));
+    issues.forEach(is => list.append(h('div', { class: 'issue' }, h('span', { text: is.t }), is.fix ? h('button', { class: 'btn small', type: 'button', onclick: () => { is.fix(); done(); draw(); } }, 'Fix') : null)));
+    all.disabled = !issues.some(x => x.fix);
+  };
+  const all = h('button', { class: 'btn primary small', type: 'button', id: 'fixAll', onclick: () => { for (let r = 0; r < 3; r++) findIssues().forEach(is => { if (is.fix) is.fix(); }); done(); draw(); toast('Fixed what could be fixed'); } }, 'Fix all');
+  const close = openInfo('Check my video', [list, h('div', { class: 'row' }, all)], 'Close'); draw();
+}
+function remixMoves() { const pool = MOVES.map(m => m[0]).filter(m => m !== 'float'); let prev = ''; S.shots.forEach(s => { if (s.move === 'float') return; const opts = pool.filter(m => m !== prev); s.move = opts[Math.floor(Math.random() * opts.length)]; prev = s.move; }); renderShots(); touch(); toast('New camera moves'); }
+function remixLook() {
+  const pick = id => { const o = [...$(id).options].filter(x => !x.disabled).map(x => x.value); return o[Math.floor(Math.random() * o.length)]; };
+  S.mixSeed = (S.mixSeed || 0) + 1; applySettings({ grade: pick('grade'), trans: pick('trans'), vfx: Math.random() < .5 ? 'none' : pick('vfx') }); touch(); toast('New look');
+}
+function splitAtPlayhead() {
+  const it = L.find(x => S.t >= x.start && S.t < x.end); if (!it) { toast('Move the playhead onto a shot first'); return; }
+  const sh = it.sh, lt = S.t - it.start, rest = sh.dur - lt;
+  if (lt < .8 || rest < .8) { toast('Move the playhead further into the shot'); return; }
+  if (sh.audio && lt < sh.audio.duration / (S.narrSpeed || 1) + .3) { toast('Split after the voice ends, or remove the voice first'); return; }
+  const b = Object.assign({}, sh, { id: uid('s'), dur: Math.round(rest * 10) / 10, say: '', caption: '', audio: null, audioBlob: null, audioKey: '', move: CYCLE[(CYCLE.indexOf(sh.move) + 2) % CYCLE.length] });
+  sh.dur = Math.round(lt * 10) / 10; S.shots.splice(S.shots.indexOf(sh) + 1, 0, b); renderShots(); touch(); toast('Shot split in two');
+}
+function openRecord(sh) {
+  let mr = null, stream = null, blob = null, t0 = 0, timer = 0, chunks = [];
+  const status = h('div', { class: 'status', role: 'status', text: 'Press Record and speak. Press Stop when you are done.' });
+  const rec = h('button', { class: 'btn primary small', type: 'button', id: 'recGo' }, 'Record'), use = h('button', { class: 'btn small', type: 'button', disabled: true, id: 'recUse' }, 'Use this take');
+  const stopAll = () => { clearInterval(timer); if (mr && mr.state === 'recording') { try { mr.stop(); } catch (e) { } } if (stream) stream.getTracks().forEach(t => t.stop()); };
+  const close = () => { stopAll(); closeDlg(dlg); document.removeEventListener('keydown', key, true); }, key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  rec.addEventListener('click', async () => {
+    if (mr && mr.state === 'recording') { mr.stop(); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { status.textContent = 'The microphone is not available. Allow it in your browser settings and try again.'; return; }
+    chunks = []; mr = new MediaRecorder(stream); mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    mr.onstop = () => { clearInterval(timer); stream.getTracks().forEach(t => t.stop()); blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' }); rec.textContent = 'Record again'; use.disabled = !blob.size; status.textContent = `Recorded ${((Date.now() - t0) / 1000).toFixed(1)} s. Use it, or record again.`; };
+    t0 = Date.now(); mr.start(); rec.textContent = 'Stop'; timer = setInterval(() => { status.textContent = `Recording ${((Date.now() - t0) / 1000).toFixed(1)} s...`; }, 200);
+  });
+  use.addEventListener('click', async () => {
+    try { const raw = await blob.arrayBuffer(), buf = await audio().decodeAudioData(raw.slice(0)); sh.audio = buf; sh.audioBlob = blob; sh.audioKey = 'rec:' + Date.now(); sh.dur = clamp(Math.max(sh.dur, buf.duration / (S.narrSpeed || 1) + .8), 1.5, 30); close(); renderShots(); touch(); toast('Your voice is on this shot'); }
+    catch (e) { status.textContent = 'That recording could not be read. Try again.'; }
+  });
+  const dlg = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Record voice' }, h('div', { class: 'dlg-box' }, h('strong', { text: 'Record your voice' }), status, h('div', { class: 'row' }, rec, use, h('button', { class: 'btn small', type: 'button', onclick: close }, 'Cancel'))));
+  document.body.append(dlg); document.addEventListener('keydown', key, true);
+}
+function initEss() {
+  const on = (id, fn) => $(id).addEventListener('click', fn);
+  on('toolSplit', splitAtPlayhead); on('toolFit', () => { fitToLength(+$('fitLen').value); toast(`Video is now about ${Math.round(total)} s`); });
+  on('toolRemixM', remixMoves); on('toolRemixL', remixLook); on('toolCheck', openCheck); on('toolSrt', downloadSRT); on('toolFrame', saveFrame); on('ovAdd', () => openOverlay(null));
+  $('capSize').addEventListener('change', e => { S.capSize = +e.target.value; render(); touch(); }); $('capPos').addEventListener('change', e => { S.capPos = e.target.value; render(); touch(); }); $('fade').addEventListener('change', e => { S.fade = e.target.checked; render(); touch(); });
+  renderOverlays();
+}
+
 function initStyle() {
   const pane = $('pane-images'), box = h('div', { class: 'paint' }, h('label', { for: 'paintKind' }, 'Paint a scene or character (free, drawn in your browser)'),
     h('div', { class: 'row' }, h('select', { id: 'paintKind' }, ...Object.entries(PAINTERS).map(([k, v]) => h('option', { value: k, text: v[0] }))), h('button', { class: 'btn', id: 'paintGo', type: 'button', onclick: () => { paintAndAdd().catch(() => toast('Could not paint that')); } }, 'Paint')));
@@ -2382,6 +2785,8 @@ initFX();
 initFX2();
 initStyle();
 initPro();
+initMotion();
+initEss();
 const aiReady = aiInit();
 
 setPlayIcon(); setFormat('9:16'); loadSample(); renderShots(); touch();

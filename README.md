@@ -77,3 +77,14 @@ The interface uses a few small motion details: squashing switches, hold-to-confi
 ## Motion pass
 
 Panels ease in on load, shot cards glide to their new place when you reorder, add or remove them, dialogs fade and scale in and out, buttons and chips lift and press, the play button pops between play and pause, and the shot rail follows the playhead. New shortcuts: arrows to step, Home and End, L for loop, ? for the list. Everything respects the reduced-motion setting.
+
+## Premium look and spring motion
+
+Glass panels over a slow aurora backdrop, gradient accents, pill controls, rounded video stage and a frosted transport bar, in both light and dark. Motion uses real spring physics (built in, no library): buttons press and rebound, cards and tab panels settle with a spring, panels light up under the pointer, and the theme switch crossfades. The preview frame is no longer black before you press play.
+
+## Essentials and fix-it tools
+
+- **Theme change**: switching dark/light dissolves the old colours away with a soft bloom from the switch (falls back to a quick fade where the browser lacks view transitions; skipped for reduced motion).
+- **Essentials**: save and open a whole project as a `.reelwright` file (pictures, voices, music included), subtitles as `.srt`, save the current frame as PNG, Help and FAQ, Privacy and credits, Install app, a friendly error toast.
+- **Fix a video you do not like**: *Check my video* finds problems (voice longer than the shot, very short/long shots, repeated camera moves, dark/bright/small/heavily cropped pictures, duplicate pictures, no sound, too long) with Fix and Fix all. Also *Split at playhead*, *Fit to length* (15 to 90 s), *Remix moves*, *Remix look*.
+- **More options**: text overlays (font, size, position, colour incl. inverted, start and length), picture fit (fill or fit with blurred background), filter presets plus warm tint, hue shift, black and white, caption size and position, fade in/out toggle, record your own voice for a shot.
