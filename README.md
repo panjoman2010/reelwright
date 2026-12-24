@@ -88,3 +88,11 @@ Glass panels over a slow aurora backdrop, gradient accents, pill controls, round
 - **Essentials**: save and open a whole project as a `.reelwright` file (pictures, voices, music included), subtitles as `.srt`, save the current frame as PNG, Help and FAQ, Privacy and credits, Install app, a friendly error toast.
 - **Fix a video you do not like**: *Check my video* finds problems (voice longer than the shot, very short/long shots, repeated camera moves, dark/bright/small/heavily cropped pictures, duplicate pictures, no sound, too long) with Fix and Fix all. Also *Split at playhead*, *Fit to length* (15 to 90 s), *Remix moves*, *Remix look*.
 - **More options**: text overlays (font, size, position, colour incl. inverted, start and length), picture fit (fill or fit with blurred background), filter presets plus warm tint, hue shift, black and white, caption size and position, fade in/out toggle, record your own voice for a shot.
+
+## Smoothness pass
+
+- Theme change is an opacity-only crossfade (old look stays, new look fades in over about one second); browsers without view transitions get a fading veil.
+- The page background no longer animates, and glass blur is used only on mouse and big-screen devices, so touch devices scroll and animate at 60 fps.
+- The preview is drawn at 720p so playback stays smooth even when 1080p/60 is chosen; recording and Save frame use the full chosen size.
+- Hover spotlight is throttled per frame and no longer restyles every child; shot progress bars use transforms.
+- Fixed: undo history could record half-finished edits while the Add text or Edit look window was open.

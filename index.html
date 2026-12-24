@@ -441,7 +441,6 @@ body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointe
   background: radial-gradient(38vmax 38vmax at 18% 12%, var(--a1), transparent 70%), radial-gradient(42vmax 42vmax at 86% 18%, var(--a2), transparent 70%), radial-gradient(40vmax 40vmax at 60% 96%, var(--a3), transparent 70%);
   animation: aurora 36s ease-in-out infinite alternate; }
 @keyframes aurora { to { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg) scale(1.08); } }
-.theming, .theming *, .theming *::before, .theming *::after { transition: background-color .4s ease, color .4s ease, border-color .4s ease, box-shadow .4s ease !important; }
 
 /* header */
 .bar { position: relative; z-index: 40; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
@@ -534,12 +533,34 @@ input[type="range"] { accent-color: var(--accent); }
 .ov-list { display: flex; flex-wrap: wrap; gap: 6px; } .ov-list:empty { display: none; }
 .edit-tools select.mini { min-height: 30px; padding: 2px 30px 2px 10px; font-size: 13px; width: auto; }
 .edit-tools .grp { display: inline-flex; gap: 6px; align-items: center; }
-/* theme change: the old colours dissolve while the new ones bloom out from the switch */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(root) { animation: vtOld 1s cubic-bezier(.4, 0, .2, 1) both; z-index: 1; }
-::view-transition-new(root) { animation: vtNew 1.05s cubic-bezier(.32, .72, .2, 1) both; z-index: 2; }
-@keyframes vtOld { to { opacity: 0; filter: blur(10px) saturate(.6); } }
-@keyframes vtNew { from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 0)); } to { clip-path: circle(150vmax at var(--tx, 50%) var(--ty, 0)); } }
+/* theme change: the old look stays put while the new one fades in on top (opacity only, so it runs on the GPU) */
+::view-transition-group(root) { animation: none; }
+::view-transition-image-pair(root) { isolation: auto; }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; z-index: 1; }
+::view-transition-new(root) { animation: vtFade .95s cubic-bezier(.45, 0, .2, 1) both; mix-blend-mode: normal; z-index: 2; }
+@keyframes vtFade { from { opacity: 0; } to { opacity: 1; } }
+.theme-veil { position: fixed; inset: 0; z-index: 200; pointer-events: none; will-change: opacity; }
+/* ---- smoothness: cheap on touch devices, glass blur only where a mouse and a big GPU are likely ---- */
+@property --sx { syntax: '<length-percentage>'; inherits: false; initial-value: 50%; }
+@property --sy { syntax: '<length-percentage>'; inherits: false; initial-value: 0%; }
+.panel::after, .shots::after { background: radial-gradient(360px circle at var(--sx) var(--sy), color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%); }
+body::before { animation: none; will-change: auto; }
+.bar, .panel, .shots, .transport, .menu, .toast, .dlg-box, .tour, .dlg, .heart { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.menu, .toast, .dlg-box, .tour { background: color-mix(in srgb, var(--panel-2) 94%, transparent); }
+.panel, .shots, .transport { background: color-mix(in srgb, var(--panel) 84%, transparent); }
+.bar { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.dlg { background: color-mix(in srgb, var(--bg) 62%, rgba(0, 0, 0, .45)); }
+@media (hover: hover) and (pointer: fine) {
+  .panel, .shots, .transport { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
+  .menu, .toast, .dlg-box, .tour { background: var(--glass); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+}
+.shot { will-change: auto; }
+.thumb .prog { width: 100%; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+@keyframes unveil { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+@keyframes imgIn { from { opacity: 0; scale: 1.06; } to { opacity: 1; scale: 1; } }
+.pick img { filter: none; transition: opacity .5s var(--ease-out), scale .6s var(--ease-out); }
+.pick img.in { filter: none; }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
 </style>
 </head>
 <body>
@@ -980,7 +1001,13 @@ function fontFor(it) {
 }
 const capCv = document.createElement('canvas'); capCv.width = capCv.height = 8; const capCx = capCv.getContext('2d', { willReadFrequently: true });
 /* average brightness (0..1) of the video behind a caption box */
+const lumaCache = new Map();
 function lumaBehind(x, y, w, h) {
+  const live = S.playing || S.exporting, key = (x | 0) + ',' + (y | 0) + ',' + (w | 0), now = performance.now();
+  if (live) { const c = lumaCache.get(key); if (c && now - c.t < 140) return c.v; } else lumaCache.clear();
+  const v = lumaRaw(x, y, w, h); if (live) { if (lumaCache.size > 40) lumaCache.clear(); lumaCache.set(key, { v, t: now }); } return v;
+}
+function lumaRaw(x, y, w, h) {
   x = clamp(x, 0, W - 2); y = clamp(y, 0, H - 2); w = clamp(w, 2, W - x); h = clamp(h, 2, H - y);
   try { capCx.drawImage(cv, x, y, w, h, 0, 0, 8, 8); const d = capCx.getImageData(0, 0, 8, 8).data; let s2 = 0; for (let i = 0; i < d.length; i += 4) s2 += (d[i] * .2126 + d[i + 1] * .7152 + d[i + 2] * .0722) / 255; return s2 / 64; } catch (e) { return .2; }
 }
@@ -1113,15 +1140,16 @@ function render() {
   if (fa > 0) { ctx.fillStyle = `rgba(0,0,0,${clamp(fa, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
   syncUI();
 }
+let lastTC = '';
 function syncUI() {
-  $('tc').textContent = fmtTC(S.t);
+  const tcs = fmtTC(S.t); if (tcs !== lastTC) { lastTC = tcs; $('tc').textContent = tcs; }
   if (total > 0) { $('scrub').value = Math.round(S.t / total * 1000); $('scrub').style.setProperty('--fill', (S.t / total * 100).toFixed(2) + '%'); }
   L.forEach(it => {
     const c = cardEls[it.sh.id]; if (!c) return;
     const inside = S.t >= it.start && S.t < it.end;
     const was = c.classList.contains('on'); c.classList.toggle('on', inside);
     if (inside && !was && S.playing) { const ls = $('shotList'), cl = c.offsetLeft - ls.offsetLeft, vis = cl >= ls.scrollLeft && cl + c.offsetWidth <= ls.scrollLeft + ls.clientWidth; if (!vis) ls.scrollTo({ left: Math.max(0, cl - 12), behavior: RM.matches ? 'auto' : 'smooth' }); }
-    c.querySelector('.thumb').style.setProperty('--p', inside ? clamp((S.t - it.start) / it.sh.dur, 0, 1) : 0);
+    const th = c._th || (c._th = c.querySelector('.thumb')); if (inside) { c._on = 1; th.style.setProperty('--p', clamp((S.t - it.start) / it.sh.dur, 0, 1).toFixed(3)); } else if (c._on) { c._on = 0; th.style.setProperty('--p', 0); }
   });
   if (S.exporting && total) { const p = clamp(S.t / total, 0, 1); $('exportProg').style.setProperty('--p', p); if (FX.bp.exp) FX.bp.exp.run(p, `Recording ${Math.round(p * 100)}%`); }
 }
@@ -1209,7 +1237,7 @@ async function startExport() {
   if (!total) { status('Add a shot before exporting.', true); return; }
   if (!window.MediaRecorder || !cv.captureStream) { exportMsg('This browser cannot record video from a canvas. Try Chrome, Edge, Firefox or Safari 17 or later.'); return; }
   try { if (document.fonts) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); } catch (e) { }
-  pause(); cancelled = false; S.exporting = true; setBusy(true); $('result').hidden = true; $('exportProg').style.setProperty('--p', 0);
+  pause(); cancelled = false; S.exporting = true; setFormat(S.format); setBusy(true); $('result').hidden = true; $('exportProg').style.setProperty('--p', 0);
   exportMsg(S.voice === 'browser' && S.shots.some(x => (x.say || '').trim()) ? 'Recording in real time. The browser voice cannot be recorded, so this video will have no narration. Choose Recorded voice to include it.' : 'Recording in real time. Keep this tab visible.'); S.t = 0; render();
   try {
     const stream = cv.captureStream(S.fps); let dest = null;
@@ -1219,12 +1247,12 @@ async function startExport() {
     rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
     rec.onstop = onRecStop; rec.start(250);
     S.playing = true; lastTs = performance.now(); startAudio(dest); setPlayIcon(); raf = requestAnimationFrame(tick);
-  } catch (e) { S.exporting = false; S.playing = false; setBusy(false); exportMsg('Recording failed to start. ' + (e && e.message ? e.message : '')); }
+  } catch (e) { S.exporting = false; setFormat(S.format); S.playing = false; setBusy(false); exportMsg('Recording failed to start. ' + (e && e.message ? e.message : '')); }
 }
 function finishExport() { S.playing = false; stopAudio(); setTimeout(() => { if (rec && rec.state !== 'inactive') rec.stop(); }, 450); }
 function cancelExport() { cancelled = true; S.playing = false; cancelAnimationFrame(raf); stopAudio(); if (rec && rec.state !== 'inactive') rec.stop(); }
 function onRecStop() {
-  S.exporting = false; setBusy(false); setPlayIcon();
+  S.exporting = false; setFormat(S.format); setBusy(false); setPlayIcon();
   if (cancelled || !recChunks.length) { exportMsg(cancelled ? 'Export cancelled.' : 'Nothing was recorded.'); return; }
   const type = (recMime || 'video/webm').split(';')[0]; lastExt = type.includes('mp4') ? 'mp4' : 'webm';
   lastBlob = new Blob(recChunks, { type }); const v = $('resultVideo'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(lastBlob);
@@ -1405,8 +1433,12 @@ function applyPlan(plan) {
 }
 
 /* ---------- wiring ---------- */
+/* the preview is drawn at 720p so it stays smooth; the full size is used only while recording and for saved frames */
+let measureRes = null;
+const resFor = () => measureRes || (S.exporting ? S.res : '720');
+function atFullRes(fn) { measureRes = S.res; setFormat(S.format); try { return fn(); } finally { measureRes = null; setFormat(S.format); } }
 function setFormat(f) {
-  S.format = f; const [w, hh] = (DIMS[S.res] || DIMS['720'])[f]; cv.width = w; cv.height = hh; W = w; H = hh; noisePat = null;
+  S.format = f; const [w, hh] = (DIMS[resFor()] || DIMS['720'])[f]; cv.width = w; cv.height = hh; W = w; H = hh; noisePat = null;
   const sc = $('screen'); sc.style.setProperty('--ar', `${w} / ${hh}`); sc.style.setProperty('--arn', (w / hh).toFixed(4));
   document.querySelectorAll('#formatSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f))); if (FX.segPlace) FX.segPlace(true);
   updateMeta(); render();
@@ -1774,10 +1806,13 @@ function initTheme() {
   sync();
   sw.addEventListener('change', () => {
     const v = sw.checked ? 'light' : 'dark', swap = () => { root.setAttribute('data-theme', v); try { localStorage.setItem('rw-theme', v); } catch (e) { } sync(); render(); };
-    if (document.startViewTransition && !RM.matches) {
-      const r = sw.getBoundingClientRect(); root.style.setProperty('--tx', Math.round(r.left + r.width / 2) + 'px'); root.style.setProperty('--ty', Math.round(r.top + r.height / 2) + 'px');
+    if (RM.matches) { swap(); return; }
+    if (document.startViewTransition) {
       root.classList.add('vt'); const vt = document.startViewTransition(swap); vt.finished.finally(() => root.classList.remove('vt'));
-    } else swap();
+    } else {
+      const veil = document.createElement('div'); veil.className = 'theme-veil'; veil.style.background = getComputedStyle(document.body).backgroundColor; document.body.append(veil);
+      swap(); veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).finished.then(() => veil.remove(), () => veil.remove());
+    }
   });
 }
 
@@ -2155,7 +2190,8 @@ const Hist = {
   sig() { return JSON.stringify(S.shots.map(s => { const o = Object.assign({}, s); delete o.audio; delete o.audioBlob; delete o._seen; delete o.pending; return o; })) + '|' + S.images.map(i => i.id).join(',') + '|' + JSON.stringify(S.overlays || []); },
   snap() { return { sig: this.sig(), shots: S.shots.map(s => Object.assign({}, s)), images: S.images.slice(), sources: (S.sources || []).slice(), overlays: JSON.parse(JSON.stringify(S.overlays || [])) }; },
   reset() { this.past = []; this.future = []; this.cur = this.snap(); this.ui(); },
-  check() { if (building || S.exporting) return; if (!this.cur) { this.cur = this.snap(); return; } const sg = this.sig(); if (sg === this.cur.sig) return; this.past.push(this.cur); if (this.past.length > 60) this.past.shift(); this.cur = this.snap(); this.future = []; this.ui(); },
+  paused: false,
+  check() { if (building || S.exporting || this.paused) return; if (!this.cur) { this.cur = this.snap(); return; } const sg = this.sig(); if (sg === this.cur.sig) return; this.past.push(this.cur); if (this.past.length > 60) this.past.shift(); this.cur = this.snap(); this.future = []; this.ui(); },
   sched() { clearTimeout(this.timer); this.timer = setTimeout(() => this.check(), 400); },
   apply(s) { pause(); S.shots = s.shots.map(x => Object.assign({}, x, { pending: false })); S.images = s.images.slice(); S.sources = s.sources.slice(); S.overlays = JSON.parse(JSON.stringify(s.overlays || [])); renderOverlays(); S.t = Math.min(S.t, 1e9); renderShots(); touch(); this.ui(); },
   undo() { clearTimeout(this.timer); this.check(); if (!this.past.length) { toast('Nothing to undo'); return; } this.future.push(this.cur); this.cur = this.past.pop(); this.apply(this.cur); toast('Undone'); },
@@ -2434,7 +2470,7 @@ async function paintAndAdd() {
 /* ===== quality, effects, edit tools, autopilot ===== */
 function perfCheck() {
   const el = $('perfNote'); if (!el) return; if (S.res === '720' && S.fps === 30) { el.textContent = ''; el.classList.remove('warn'); return; }
-  const was = S.t, t0 = performance.now(); for (let i = 0; i < 6; i++) render(); const ms = (performance.now() - t0) / 6; S.t = was; render();
+  const was = S.t; let ms = 0; atFullRes(() => { const t0 = performance.now(); for (let i = 0; i < 6; i++) render(); ms = (performance.now() - t0) / 6; S.t = was; });
   const need = 1000 / S.fps, bad = ms > need * .85;
   el.textContent = bad ? `This device needs about ${Math.round(ms)} ms per frame and ${S.fps} fps allows ${Math.round(need)} ms, so the export may look choppy. Try 30 fps or 720p, or export on a faster device.` : `Your device renders a frame in about ${Math.max(1, Math.round(ms))} ms, so ${S.res}p at ${S.fps} fps should export smoothly.`;
   el.classList.toggle('warn', bad);
@@ -2537,12 +2573,13 @@ function initMotion() {
   }, true);
   ['pointerup', 'pointercancel', 'dragstart'].forEach(ev => document.addEventListener(ev, letGo, true));
   /* light that follows the pointer across panels, like a hover spotlight */
+  let spP = null, spX = 0, spY = 0, spR = 0;
   document.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return; const p = e.target.closest && e.target.closest('.panel, .shots'); if (!p) return;
-    const r = p.getBoundingClientRect(); p.style.setProperty('--mx', (e.clientX - r.left) + 'px'); p.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    spP = p; spX = e.clientX; spY = e.clientY; if (spR) return;
+    spR = requestAnimationFrame(() => { spR = 0; const r = spP.getBoundingClientRect(); spP.style.setProperty('--sx', (spX - r.left).toFixed(0) + 'px'); spP.style.setProperty('--sy', (spY - r.top).toFixed(0) + 'px'); });
   }, { passive: true });
   /* smooth theme crossfade */
-  let tm = 0; new MutationObserver(() => { if (root.classList.contains('vt')) return; root.classList.add('theming'); clearTimeout(tm); tm = setTimeout(() => root.classList.remove('theming'), 480); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
 
@@ -2552,7 +2589,7 @@ const ADJ_PRESETS = [['Original', {}], ['Vivid', { c: 112, s: 145 }], ['Warm', {
 const FIT_OPTS = [['fill', 'Fill the frame'], ['fit', 'Fit the whole picture (blurred sides)']];
 function adjIsDefault(a) { return Object.keys(DEF_ADJ).every(k => (a[k] || 0) === (DEF_ADJ[k] || 0) || (['b', 'c', 's'].includes(k) && a[k] === 100) || (k === 'flip' && !a.flip)); }
 function openAdjust(sh) {
-  pause(); const it = L.find(x => x.sh === sh); if (it) { S.t = it.start + Math.min(1.2, sh.dur * .4); render(); }
+  pause(); Hist.paused = true; const it = L.find(x => x.sh === sh); if (it) { S.t = it.start + Math.min(1.2, sh.dur * .4); render(); }
   sh.adj = Object.assign({}, DEF_ADJ, sh.adj || {});
   const rows = [['b', 'Brightness', 50, 150, 1, v => v + '%'], ['c', 'Contrast', 50, 150, 1, v => v + '%'], ['s', 'Colour', 0, 200, 1, v => v + '%'], ['sepia', 'Warm tint', 0, 100, 1, v => v + '%'], ['hue', 'Hue shift', -40, 40, 1, v => v + '°'], ['bl', 'Blur', 0, 8, .5, v => v + ' px']];
   const box = h('div', { class: 'dlg-box' }, h('strong', { text: 'Edit this shot' }), h('span', { class: 'note', text: FILTER_OK ? 'The preview behind updates as you drag.' : 'This browser cannot apply colour filters live. Flip, fit and camera still work.' }));
@@ -2573,7 +2610,7 @@ function openAdjust(sh) {
   box.append(h('label', { class: 'adj' }, 'Camera move', mv));
   const kk = h('input', { type: 'range', min: .2, max: 1.6, step: .05, value: sh.k, 'aria-label': 'Move strength' }); kk.addEventListener('input', () => { sh.k = +kk.value; render(); });
   box.append(h('label', { class: 'adj' }, 'Move strength', kk));
-  const close = () => { closeDlg(dlg); document.removeEventListener('keydown', key, true); if (adjIsDefault(sh.adj)) delete sh.adj; renderShots(); touch(); };
+  const close = () => { Hist.paused = false; closeDlg(dlg); document.removeEventListener('keydown', key, true); if (adjIsDefault(sh.adj)) delete sh.adj; renderShots(); touch(); };
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   box.append(h('div', { class: 'row' },
     h('button', { class: 'btn small', type: 'button', onclick: () => { sh.adj = Object.assign({}, DEF_ADJ); sh.fit = 'fill'; close(); toast('Edits reset'); } }, 'Reset'),
@@ -2644,7 +2681,7 @@ function buildSRT() {
   return out;
 }
 function downloadSRT() { const s = buildSRT(); if (!s) { toast('Add captions or narration first'); return; } saveBlob(new Blob([s], { type: 'application/x-subrip' }), 'subtitles.srt', { textContent: '' }, 'download'); toast('Subtitles saved'); }
-function saveFrame() { pause(); render(); cv.toBlob(b => { if (b) { saveBlob(b, 'reelwright-frame.png', { textContent: '' }, 'download'); toast('Frame saved'); } }, 'image/png'); }
+function saveFrame() { pause(); atFullRes(() => { render(); cv.toBlob(b => { if (b) { saveBlob(b, 'reelwright-frame.png', { textContent: '' }, 'download'); toast('Frame saved'); } }, 'image/png'); }); }
 
 /* text overlays */
 const OV_POS = { tl: [.08, .1, 'left'], tc: [.5, .1, 'center'], tr: [.92, .1, 'right'], ml: [.08, .5, 'left'], mc: [.5, .5, 'center'], mr: [.92, .5, 'right'], bl: [.08, .9, 'left'], bc: [.5, .9, 'center'], br: [.92, .9, 'right'] };
@@ -2671,12 +2708,12 @@ function renderOverlays() {
   (S.overlays || []).forEach((o, i) => box.append(h('button', { class: 'chip', type: 'button', onclick: () => openOverlay(i) }, `${(o.text || '').slice(0, 22)} · ${o.start.toFixed(1)}s`)));
 }
 function openOverlay(idx) {
-  pause(); S.overlays = S.overlays || []; const isNew = idx == null, o = isNew ? { text: 'Your text', font: 'montserrat', size: 1, pos: 'mc', color: 'invert', start: Math.round(S.t * 10) / 10, dur: 3 } : S.overlays[idx], backup = Object.assign({}, o);
+  pause(); Hist.paused = true; S.overlays = S.overlays || []; const isNew = idx == null, o = isNew ? { text: 'Your text', font: 'montserrat', size: 1, pos: 'mc', color: 'invert', start: Math.round(S.t * 10) / 10, dur: 3 } : S.overlays[idx], backup = Object.assign({}, o);
   if (isNew) S.overlays.push(o); const live = () => { S.t = clamp(o.start + .6, 0, Math.max(0, total - .01)); render(); };
   const field = (lab, el) => h('label', { class: 'adj' }, lab, el), sel = (id, opts, val, fn) => { const s = h('select', { id }); opts.forEach(([v, t]) => s.append(h('option', { value: v, text: t }))); s.value = val; s.addEventListener('change', () => { fn(s.value); live(); }); return s; };
   const text = h('input', { type: 'text', id: 'ovText', maxlength: 80, value: o.text }); text.addEventListener('input', () => { o.text = text.value; live(); });
   const mk = (id, mn, mx, st, v, fn) => { const r = h('input', { type: 'range', id, min: mn, max: mx, step: st, value: v }); r.addEventListener('input', () => { fn(+r.value); live(); }); return r; };
-  const close = () => { closeDlg(dlg); document.removeEventListener('keydown', key, true); renderOverlays(); touch(); }, key = e => { if (e.key === 'Escape') { e.preventDefault(); cancel(); } };
+  const close = () => { Hist.paused = false; closeDlg(dlg); document.removeEventListener('keydown', key, true); renderOverlays(); touch(); }, key = e => { if (e.key === 'Escape') { e.preventDefault(); cancel(); } };
   const cancel = () => { if (isNew) S.overlays.splice(S.overlays.indexOf(o), 1); else Object.assign(o, backup); close(); };
   const box = h('div', { class: 'dlg-box' }, h('strong', { text: isNew ? 'Add text' : 'Edit text' }), field('Text', text),
     field('Font', sel('ovFont', Object.entries(FONT_NAMES), o.font, v => { o.font = v; })), field('Size', mk('ovSize', .5, 2.2, .05, o.size, v => { o.size = v; })),
