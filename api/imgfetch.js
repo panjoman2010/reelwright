@@ -33,11 +33,12 @@ module.exports = async (req, res) => {
   try { u = new URL(String((req.query && req.query.u) || '')); } catch (e) { return send(res, 400, { error: 'Bad image address.' }); }
   const commons = u.protocol === 'https:' && u.hostname === 'upload.wikimedia.org' && u.pathname.startsWith('/wikipedia/commons/');
   const openverse = u.protocol === 'https:' && u.hostname === 'api.openverse.org' && /^\/v1\/images\/[0-9a-f-]{36}\/thumb\/?$/i.test(u.pathname);
+  const museum = u.protocol === 'https:' && !u.port && ((u.hostname === 'images-assets.nasa.gov' && u.pathname.startsWith('/image/')) || (u.hostname === 'www.artic.edu' && u.pathname.startsWith('/iiif/2/')) || u.hostname === 'images.metmuseum.org' || u.hostname === 'openaccess-cdn.clevelandart.org');
   const anyLink = !!(req.query && req.query.any === '1');
-  if (!commons && !openverse && !anyLink) return send(res, 400, { error: 'That image address is not allowed.' });
+  if (!commons && !openverse && !museum && !anyLink) return send(res, 400, { error: 'That image address is not allowed.' });
   try {
     let r;
-    try { r = (commons || openverse) ? await fetch(u, { headers: { 'User-Agent': UA } }) : await safeFetch(u); }
+    try { r = (commons || openverse || museum) ? await fetch(u, { headers: { 'User-Agent': UA } }) : await safeFetch(u); }
     catch (e) { return send(res, 400, { error: 'That link cannot be downloaded. Use a public https image link.' }); }
     if (!r.ok || !r.body) return send(res, 502, { error: 'The image could not be downloaded (' + r.status + ').' });
     const type = r.headers.get('content-type') || '';
