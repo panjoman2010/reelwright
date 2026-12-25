@@ -774,6 +774,8 @@ body::before { animation: none; will-change: auto; }
     <div class="lab">Voice
       <button type="button" class="fontbtn voicepick" id="voiceBtn" aria-haspopup="dialog"><span class="voicepick-name">Choose a voice</span><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
+    <label for="vstyle">Delivery <select id="vstyle"><option value="punchy" selected>Punchy explainer (fast, short pauses)</option><option value="deep">Deep narrator (steady, longer pauses)</option><option value="natural">Natural (no changes)</option></select></label>
+    <span class="note">Pace, pauses and tone copied from your two reference videos. Best with the voices marked "Closest" in the voice list.</span>
     <label for="voice">Voiceover
       <select id="voice"><option value="off" selected>Off</option><option value="server" disabled>Recorded voice (in export)</option><option value="browser">Browser voice (preview only)</option></select>
     </label>
@@ -1641,7 +1643,7 @@ function startNarr(recDest) {
     items.forEach(it => {
       const buf = it.sh.audio, at = now + .05 + (it.start + VLEAD - S.t);
       if (at + buf.duration / rate <= now) return;
-      const s = ac.createBufferSource(), vg = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; vg.gain.value = formulaOn() ? voiceGain(buf) : 1; s.connect(vg); vg.connect(g);
+      const s = ac.createBufferSource(), vg = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; vg.gain.value = formulaOn() ? voiceGain(buf) : 1; s.connect(vg); voiceTone(ac, vg, it.sh).connect(g);
       if (at >= now) s.start(at); else s.start(now, (now - at) * rate);
       Narr.srcs.push(s);
     });
@@ -1671,7 +1673,7 @@ async function speakShot(sh) {
   if (sh.audio && sh.audioKey === text) return;
   const eng = pickEngine(); if (eng === 'device') throw { message: 'Device voices cannot be recorded into the video. Pick a studio voice.' };
   if (eng === 'studio') {
-    const { pcm, sr } = await studioPcm(text, pickId() || 'af_heart', p => webStatus(`Getting the studio voice ready ${Math.round(p * 100)}%...`));
+    const { pcm, sr } = await studioPcm(text, pickId() || vstyle().voice || 'af_heart', p => webStatus(`Getting the studio voice ready ${Math.round(p * 100)}%...`));
     const buf = trimBuf(pcmToBuffer(pcm, sr)); sh.audio = buf; sh.audioBlob = wavBlob(buf.getChannelData(0), buf.sampleRate); sh.audioKey = text; sh.dur = voiceDur(sh, buf); return;
   }
   if (eng !== 'server') throw { message: 'Choose a voice first (Sound panel, Voice).' };
@@ -1683,6 +1685,14 @@ async function speakShot(sh) {
   sh.audio = buf; sh.audioBlob = new Blob([raw], { type: 'audio/mpeg' }); sh.audioKey = text; sh.dur = voiceDur(sh, buf);
 }
 /* a shot lasts as long as its voice plus a short breath, so there is no dead air */
+/* reference voices have body and a soft top end: low cut, a little warmth, a little less hiss. Your own recordings are left alone */
+function voiceTone(ac, node, sh) {
+  const st = vstyle(); if (st.id === 'natural' || /^rec:/.test(sh.audioKey || '')) return node;
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 80; hp.Q.value = .7;
+  const lo = ac.createBiquadFilter(); lo.type = 'lowshelf'; lo.frequency.value = 160; lo.gain.value = st.warm;
+  const hi = ac.createBiquadFilter(); hi.type = 'highshelf'; hi.frequency.value = 5500; hi.gain.value = st.top;
+  node.connect(hp); hp.connect(lo); lo.connect(hi); return hi;
+}
 function voiceDur(sh, buf) { const need = buf.duration / (S.narrSpeed || 1) + VLEAD + VTAIL; return clamp(S.formula === 'off' ? Math.max(sh.dur, need + .4) : need, 1.2, 15); }
 async function voiceAll(auto) {
   const todo = S.shots.filter(s => (s.say || '').trim()); if (!todo.length) { webStatus('Add voiceover lines to your shots first.', true); return 0; }
@@ -2205,7 +2215,7 @@ const DB = {
   get(k) { return this.run('readonly', s => s.get(k)); },
   set(k, v) { return this.run('readwrite', s => s.put(v, k)); }
 };
-const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos', 'eyeMode', 'formula'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade', 'pointers', 'stockAuto'];
+const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos', 'eyeMode', 'formula', 'vstyle'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade', 'pointers', 'stockAuto'];
 function readSettings() {
   const st = { format: S.format, idea: $('idea').value, script: $('script').value, topic: $('topic').value, wm: $('wm').value };
   SETTING_SELECTS.concat(SETTING_RANGES).forEach(id => { st[id] = $(id).value; }); SETTING_CHECKS.forEach(id => { st[id] = $(id).checked; }); st.voiceName = S.voiceName || ''; st.voicePick = S.voicePick || ''; st.overlays = JSON.parse(JSON.stringify(S.overlays || [])); st.mixSeed = S.mixSeed || 0;
@@ -2704,6 +2714,7 @@ function openHelp() {
     ['What is the attention recipe?', 'It is a set of habits found in the reference videos you gave me: loud and even sound, no dead air, one to three big words on screen at a time, a change of picture or push-in every two to three seconds, pictures that do not fill the frame shown over a blurred copy, and cuts that keep the eye on the subject. It runs on every video the app builds. Turn it off in the Look panel under Style recipe.'],
     ['What are stock illustrations?', 'Pictures built into the app: a Subscribe, Like, Comment and Share card, icon sets, arrows, sparkles and blue tech backgrounds. Open Stock illustrations in the Images tab to add one. When a script line has no photo and its words match one of them, the app adds a fitting picture for you. Switch that off in the same panel.'],
     ['Can I build a video from a web page?', 'Yes. In the Research tab paste a link under Start from a web page. The app reads the text and pictures, fills the script, and lets you pick pictures. Only use words and pictures you have the right to use.'],
+    ['What does Delivery do?', 'It copies the pace, pauses and tone measured from two reference voiceovers. Punchy explainer speaks about 10 percent faster, breaks between sentences are about 0.3 seconds and shots follow each other with almost no gap. Deep narrator is steady with breaks of about 0.45 seconds. Both add a little body and soften hiss. It cannot copy a real person\'s voice. Pick the voice marked Closest for the nearest sound.'],
     ['Which voice should I pick?', 'Studio voices sound the most natural and run on your device after a one time download of about 90 MB. They are recorded into your video. Server voices need the server. Device voices are only for preview and cannot be recorded into the video.'],
     ['Why does exporting take as long as the video?', 'The video is recorded live from the preview, so a 30 second video takes about 30 seconds. Keep this screen open while it records.'],
     ['Where is my work saved?', 'On this device, automatically. Use Save project file in the menu to keep a copy or move it to another device.'],
@@ -3033,9 +3044,19 @@ function initFontPicker() {
 }
 
 /* ---------- voices: studio (free, on this device), server, and this device's own ---------- */
-const SAMPLE_LINE = 'Hello there, this is my voice.', VLEAD = .15, VTAIL = .3;
+const SAMPLE_LINE = 'Hello there, this is my voice.';
+let VLEAD = .06, VTAIL = .2;
+/* delivery styles measured from two reference voiceovers: a fast explainer (about 3 words a second, phrase breaks near 0.25 s, nothing over 0.65 s)
+   and a deep narrator (a little slower, breaks 0.3 to 0.5 s). warm and top are gentle EQ in dB: more body and less hiss, as in the references */
+const VSTYLES = {
+  punchy: { label: 'Punchy explainer', speed: 1.1, gapS: .3, gapP: .16, lead: .06, tail: .2, warm: 1.5, top: -1.5, voice: 'am_puck' },
+  deep: { label: 'Deep narrator', speed: 1.0, gapS: .46, gapP: .26, lead: .1, tail: .32, warm: 3, top: -2.5, voice: 'am_adam' },
+  natural: { label: 'Natural', speed: 1.0, gapS: .1, gapP: .1, lead: .15, tail: .3, warm: 0, top: 0, voice: null }
+};
+function vstyle() { const k = (S.vstyle && VSTYLES[S.vstyle]) ? S.vstyle : 'punchy'; return Object.assign({ id: k }, VSTYLES[k]); }
+function applyVStyle() { const v = vstyle(); VLEAD = v.lead; VTAIL = v.tail; }
 const STUDIO_VOICES = [['af_heart', 'Heart', 'Warm and natural. US woman'], ['af_bella', 'Bella', 'Bright and friendly. US woman'], ['af_nicole', 'Nicole', 'Soft and calm. US woman'], ['af_sarah', 'Sarah', 'Clear and even. US woman'], ['af_sky', 'Sky', 'Light and young. US woman'],
-  ['am_michael', 'Michael', 'Steady and confident. US man'], ['am_adam', 'Adam', 'Deep and plain. US man'], ['am_fenrir', 'Fenrir', 'Strong and punchy. US man'], ['am_puck', 'Puck', 'Playful and quick. US man'],
+  ['am_michael', 'Michael', 'Steady and confident. US man'], ['am_adam', 'Adam', 'Deep and plain. US man. Closest to the deep narrator'], ['am_fenrir', 'Fenrir', 'Strong and punchy. US man'], ['am_puck', 'Puck', 'Playful and quick. US man. Closest to the fast explainer'], ['am_onyx', 'Onyx', 'Deep and smooth. US man'], ['am_liam', 'Liam', 'Young and clear. US man'], ['am_eric', 'Eric', 'Calm and even. US man'],
   ['bf_emma', 'Emma', 'Polished. British woman'], ['bf_isabella', 'Isabella', 'Smooth. British woman'], ['bm_george', 'George', 'Authoritative. British man'], ['bm_lewis', 'Lewis', 'Calm storyteller. British man']];
 const Studio = { tts: null, loading: null, ok: typeof WebAssembly === 'object', pct: 0 };
 const STUDIO_URLS = ['https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js', 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.0/dist/kokoro.web.js'];
@@ -3065,11 +3086,26 @@ function speechChunks(t, max = 230) {
   sents.forEach(s => { s = s.trim(); if (!s) return; if ((cur + ' ' + s).trim().length > max && cur) { out.push(cur); cur = s; } else cur = (cur + ' ' + s).trim(); }); if (cur) out.push(cur);
   return out.flatMap(c => { if (c.length <= max * 1.4) return [c]; const parts = c.split(/(?<=,|;|:)\s+/), r = []; let q = ''; parts.forEach(p => { if ((q + ' ' + p).trim().length > max && q) { r.push(q); q = p; } else q = (q + ' ' + p).trim(); }); if (q) r.push(q); return r; });
 }
+function sentenceParts(t) {
+  const out = []; (t.match(/[^.!?…]+[.!?…]*/g) || [t]).forEach(x => {
+    x = x.trim(); if (!x) return; const end = /\?$/.test(x) ? 'q' : /!$/.test(x) ? 'x' : 's';
+    if (x.length <= 230) { out.push({ t: x, end }); return; }
+    let q = ''; x.split(/(?<=,|;|:)\s+/).forEach(pp => { if ((q + ' ' + pp).trim().length > 200 && q) { out.push({ t: q, end: 'p' }); q = pp; } else q = (q + ' ' + pp).trim(); }); if (q) out.push({ t: q, end });
+  }); return out;
+}
+function trimPcm(a, sr) {
+  let i = 0, j = a.length - 1; while (i < j && Math.abs(a[i]) < .01) i++; while (j > i && Math.abs(a[j]) < .01) j--;
+  const s = Math.max(0, i - Math.round(.025 * sr)), e = Math.min(a.length, j + Math.round(.04 * sr)); return e - s > sr * .05 ? a.subarray(s, e) : a;
+}
 async function studioPcm(text, voice, onPct) {
-  const tts = await studioLoad(onPct), parts = speechChunks(prepSpeech(text)), outs = []; let sr = 24000;
-  for (const p of parts) { const a = await tts.generate(p, { voice }); outs.push(a.audio); sr = a.sampling_rate || sr; }
-  const gap = Math.round(sr * .1), n = outs.reduce((s, x) => s + x.length, 0) + gap * Math.max(0, outs.length - 1), pcm = new Float32Array(n); let o = 0;
-  outs.forEach((x, i) => { pcm.set(x, o); o += x.length + (i < outs.length - 1 ? gap : 0); }); return { pcm, sr };
+  const st = vstyle(), tts = await studioLoad(onPct), clean = prepSpeech(text), natural = st.id === 'natural', items = []; let sr = 24000;
+  const parts = natural ? speechChunks(clean).map(c => ({ t: c, end: 'n' })) : sentenceParts(clean);
+  for (const p of parts) {
+    const a = await tts.generate(p.t, { voice, speed: st.speed }); sr = a.sampling_rate || sr;
+    items.push({ pcm: natural ? a.audio : trimPcm(a.audio, sr), gap: natural || p.end === 'p' ? st.gapP : Math.min(.6, st.gapS + (p.end === 'q' ? .06 : p.end === 'x' ? -.04 : 0)) });
+  }
+  const g = items.map((x, i) => Math.round(sr * (i < items.length - 1 ? x.gap : 0))), n = items.reduce((a, x) => a + x.pcm.length, 0) + g.reduce((a, x) => a + x, 0), pcm = new Float32Array(n); let o = 0;
+  items.forEach((x, i) => { pcm.set(x.pcm, o); o += x.pcm.length + g[i]; }); return { pcm, sr };
 }
 function pcmToBuffer(pcm, sr) { const ab = audio().createBuffer(1, pcm.length, sr); ab.copyToChannel(pcm, 0); return ab; }
 function wavBlob(pcm, sr) {
@@ -3116,9 +3152,9 @@ async function previewVoice(pick, onState) {
   const my = prevCtl;
   if (eng === 'device') {
     if (!window.speechSynthesis) throw { message: 'This browser has no built-in voices.' };
-    const u = new SpeechSynthesisUtterance(SAMPLE_LINE); const v = deviceVoices().find(x => x.voiceURI === id); if (v) { u.voice = v; u.lang = v.lang; } u.rate = S.narrSpeed || 1; tok.u = u; onState && onState('playing'); u.onend = u.onerror = () => { if (prevCtl === my) prevCtl = null; onState && onState('idle'); }; speechSynthesis.speak(u); return;
+    const u = new SpeechSynthesisUtterance(SAMPLE_LINE); const v = deviceVoices().find(x => x.voiceURI === id); if (v) { u.voice = v; u.lang = v.lang; } u.rate = Math.min(1.6, (S.narrSpeed || 1) * vstyle().speed); tok.u = u; onState && onState('playing'); u.onend = u.onerror = () => { if (prevCtl === my) prevCtl = null; onState && onState('idle'); }; speechSynthesis.speak(u); return;
   }
-  let buf = prevCache.get(pick);
+  const pkey = pick + '|' + vstyle().id; let buf = prevCache.get(pkey);
   if (!buf) {
     onState && onState('loading', 0);
     if (eng === 'studio') { const { pcm, sr } = await studioPcm(SAMPLE_LINE, id, p => onState && onState('loading', p)); buf = trimBuf(pcmToBuffer(pcm, sr)); }
@@ -3127,7 +3163,7 @@ async function previewVoice(pick, onState) {
       if (!r.ok) { let m = ''; try { m = (await r.json()).error; } catch (e) { } throw { message: r.status === 401 ? 'Wrong access code.' : (m || 'The server voice did not answer.') }; }
       buf = await decodeVoice((await r.arrayBuffer()).slice(0));
     }
-    prevCache.set(pick, buf);
+    prevCache.set(pkey, buf);
   }
   if (tok.dead || prevCtl !== my) { onState && onState('idle'); return; }
   const ac = audio(); if (ac.state === 'suspended') await ac.resume(); const g = ac.createGain(); g.gain.value = Math.min(1.2, S.narrVol || 1); g.connect(ac.destination);
@@ -3169,6 +3205,12 @@ function openVoices() {
   return close;
 }
 function initVoices() {
+  S.vstyle = $('vstyle').value; applyVStyle();
+  $('vstyle').addEventListener('change', e => {
+    S.vstyle = e.target.value; applyVStyle(); if (applying) return;
+    if (pickEngine() === 'studio' && S.shots.some(x => x.audio)) { S.shots.forEach(x => { if (!/^rec:/.test(x.audioKey || '')) { x.audio = null; x.audioBlob = null; x.audioKey = ''; } }); renderShots(); toast('Delivery changed. Record the voices again to hear it in your video'); }
+    touch();
+  });
   Web.serverVoices = Web.serverVoices || []; syncVoiceUI();
   document.querySelectorAll('.voicepick').forEach(b => b.addEventListener('click', openVoices));
 }

@@ -106,3 +106,12 @@ Glass panels over a slow aurora backdrop, gradient accents, pill controls, round
 - **Stock illustrations** (`stock.js`, loaded only when used): 20 built in pictures (Subscribe/Like/Comment/Share card, icon sets, arrows, sparkles, tech backgrounds). Add them from the Images tab, add the Subscribe card from the shot tools or Autopilot, and the app uses a matching one when a script line has no photo.
 - **More sources**: image search now also covers NASA, the Art Institute of Chicago, the Cleveland Museum of Art and the Met (public domain or CC0 only). `api/page.js` reads one public web page (text and pictures) to start a video; it only fetches public https addresses.
 - Files to upload when updating: `index.html`, `stock.js`, `sw.js`, `README.md`, `vercel.json`, and in `api`: `images.js`, `imgfetch.js`, `page.js`.
+
+## Voice delivery (from two reference voiceovers)
+
+Measured from the two videos you sent: the energetic explainer speaks about 2.6 to 3 words a second with phrase breaks of about 0.25 s and nothing longer than 0.65 s; the deep chess narrator has a lower voice (about 117 Hz) and steadier breaks of 0.3 to 0.5 s. Both sit near -15 to -17 LUFS with a gentle dynamic range. The Sound panel's *Delivery* setting copies that:
+
+- **Punchy explainer** (default): speed 1.1, sentence gap 0.3 s, shots follow each other with 0.26 s of room, slight warmth and softer top end.
+- **Deep narrator**: normal speed, sentence gap 0.46 s, more warmth.
+- **Natural**: the old behaviour.
+- Studio voices speak sentence by sentence so the app controls the pauses. Voices marked "Closest" in the list (Puck, Adam) are the nearest matches. Studio voices cannot clone a real person.
