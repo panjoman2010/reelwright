@@ -38,6 +38,9 @@
     },
     "api/research.js": {
       "maxDuration": 40
+    },
+    "api/page.js": {
+      "maxDuration": 20
     }
   }
 }

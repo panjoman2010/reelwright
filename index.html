@@ -377,6 +377,15 @@ input[type="range"]:active::-webkit-slider-thumb { scale: 1.25; }
 @keyframes flipIn { from { opacity: 0; scale: .86; translate: 0 14px; } }
 
 /* ===================== second polish pass ===================== */
+.stockbox { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; background: var(--panel-2); display: flex; flex-direction: column; gap: 10px; }
+.stockbox > summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.stockbox > summary::-webkit-details-marker { display: none; }
+.stockbox:not([open]) { gap: 0; }
+.chip.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel-2)); }
+.stockgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.stk { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--fg); text-align: left; cursor: pointer; font-size: 11.5px; line-height: 1.25; min-width: 0; transition: border-color .15s, transform .12s; }
+.stk:hover { border-color: var(--accent); } .stk:active { transform: scale(.97); }
+.stk img { width: 100%; aspect-ratio: 4/3; object-fit: contain; background: #fff; border-radius: 8px; }
 .paint { display: flex; flex-direction: column; gap: 8px; }
 .paint .row { align-items: center; } .paint select { flex: 1 1 140px; }
 .bar-tools { display: flex; gap: 6px; align-items: center; }
@@ -561,6 +570,30 @@ body::before { animation: none; will-change: auto; }
 .pick img { filter: none; transition: opacity .5s var(--ease-out), scale .6s var(--ease-out); }
 .pick img.in { filter: none; }
 @media (prefers-reduced-motion: reduce) { body::before { animation: none; } }
+/* eye trace */
+.thumb .eyeb { position: absolute; left: 8px; bottom: 10px; z-index: 2; padding: 3px 8px; border-radius: 999px; font: 600 10.5px/1.3 'IBM Plex Mono', ui-monospace, monospace; color: #0b0c10; background: #5fe0a0; pointer-events: none; }
+.thumb .eyeb.ok { background: #ffd166; } .thumb .eyeb.jump { background: #ff6b8a; }
+.small-check { font-size: 13px; padding: 4px 8px; }
+/* font picker */
+.fontbtn { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 13px; border: 1px solid var(--line); background: var(--field); color: var(--text); font-size: 18px; text-align: left; transition: border-color .15s, background-color .2s; }
+.fontbtn svg { flex: none; transition: transform .35s var(--spring); } .fontbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.fontlist { max-height: 0; overflow: hidden; margin-top: 0; border-radius: 14px; transition: max-height .36s var(--soft), margin .3s var(--soft); overscroll-behavior: contain; }
+.fontlist.open { max-height: 330px; overflow-y: auto; margin-top: 8px; }
+.fontlist .fopt { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 10px 14px; border: 0; border-radius: 11px; background: transparent; color: var(--text); text-align: left; transition: background-color .15s; }
+.fontlist .fopt:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.fontlist .fopt.on { background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.fontlist .fname { font-size: 21px; line-height: 1.15; } .fontlist .fsub { font-size: 14px; opacity: .6; line-height: 1.2; }
+.fontlist .fopt:first-child .fname { font: 600 15px/1.2 var(--ui, 'IBM Plex Sans', system-ui, sans-serif); } .fontlist .fopt:first-child .fsub { font: 400 12px/1.2 var(--ui, 'IBM Plex Sans', system-ui, sans-serif); }
+/* voices */
+.voicebox { max-width: 520px; } .vscroll { max-height: min(62vh, 520px); overflow-y: auto; margin: 0 -6px; padding: 0 6px; overscroll-behavior: contain; }
+.vsec { margin: 12px 0 4px; } .vsec-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; } .vsec-h span { font-size: 12.5px; opacity: .65; }
+.vlist { display: flex; flex-direction: column; gap: 6px; }
+.vrow { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'n t' 'd s'; gap: 2px 10px; align-items: baseline; width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--field); color: var(--text); text-align: left; transition: background-color .15s, border-color .15s, transform .3s var(--spring); }
+.vrow:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); } .vrow .vname { grid-area: n; font-weight: 600; font-size: 16px; } .vrow .vdesc { grid-area: d; font-size: 12.5px; opacity: .65; }
+.vrow .vtag { grid-area: t; font: 500 10.5px/1.2 'IBM Plex Mono', ui-monospace, monospace; opacity: .6; text-transform: uppercase; letter-spacing: .04em; } .vrow .vstate { grid-area: s; font: 500 11.5px/1.2 'IBM Plex Mono', ui-monospace, monospace; color: var(--accent); min-height: 1em; text-align: right; }
+.vrow.on { background: color-mix(in srgb, var(--accent) 16%, var(--field)); border-color: color-mix(in srgb, var(--accent) 65%, transparent); }
+.vrow.play { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); } .vrow.busy { opacity: .85; }
+.vnote.err { color: var(--bad, #ff6b8a); }
 </style>
 </head>
 <body>
@@ -588,6 +621,9 @@ body::before { animation: none; will-change: auto; }
     <div class="status" id="planStatus" role="status" aria-live="polite"></div>
     <section class="ai" id="autopilot" hidden aria-label="Autopilot">
       <h3 class="sub">Autopilot</h3>
+      <div class="lab">Narration voice
+        <button type="button" class="fontbtn voicepick" aria-haspopup="dialog"><span class="voicepick-name">Choose a voice</span><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <label for="apTopic">What is the video about? <input type="text" id="apTopic" maxlength="120" placeholder="e.g. How volcanoes work"></label>
       <label for="apN">Scenes
         <select id="apN"><option value="4">4</option><option value="6" selected>6</option><option value="8">8</option><option value="10">10</option></select>
@@ -597,10 +633,11 @@ body::before { animation: none; will-change: auto; }
       </label>
       <label class="check" for="apLook"><input type="checkbox" id="apLook" checked> Pick the look, effects and music for me</label>
       <label class="check" for="apHd"><input type="checkbox" id="apHd"> Use 1080p at 60 fps</label>
+      <label class="check" for="apCta"><input type="checkbox" id="apCta"> End with a Subscribe, Like and Share card</label>
       <label class="check" for="apExport"><input type="checkbox" id="apExport"> Record the finished video straight away</label>
       <button class="btn primary" id="apGo" type="button">Make the whole video</button>
       <div class="status" id="apStatus" role="status" aria-live="polite"></div>
-      <div class="note">Autopilot researches the topic on Wikipedia, writes the narration, searches Wikimedia Commons and Openverse, downloads each photo into the app, records the voice and builds the video. Everything stays editable.</div>
+      <div class="note">Autopilot researches the topic on Wikipedia, writes the narration, searches Wikimedia Commons, Openverse, NASA and free museum collections, downloads each photo into the app, records the voice and builds the video. Everything stays editable.</div>
     </section>
     <section class="ai" id="research" hidden aria-label="Research a topic">
       <h3 class="sub">Research a topic</h3>
@@ -612,7 +649,7 @@ body::before { animation: none; will-change: auto; }
       <button class="btn primary" id="rGo" type="button">Research and build video</button>
       <div class="status" id="rStatus" role="status" aria-live="polite"></div>
       <div class="row" id="rAlt" style="align-items:center"></div>
-      <div class="note">The app reads a Wikipedia article on the topic, picks the scenes, finds reference images on Wikimedia Commons and records the voice. Everything stays editable below.</div>
+      <div class="note">The app reads a Wikipedia article on the topic, picks the scenes, finds reference images on Wikimedia Commons, NASA and free museum collections and records the voice. Everything stays editable below.</div>
     </section>
     <label for="script">Script (voiceover)
       <textarea id="script" maxlength="3000" placeholder="One sentence per shot. Example: The Sahara covers a third of Africa. Its dunes can rise higher than a skyscraper."></textarea>
@@ -678,6 +715,8 @@ body::before { animation: none; will-change: auto; }
 
   <section class="panel" id="look" aria-label="Look">
     <h2>Look</h2>
+    <label for="formula">Style recipe <select id="formula"><option value="attention" selected>Attention recipe (from your reference videos)</option><option value="off">Off</option></select></label>
+    <span class="note">Loud, even sound with no dead air. One to three big words at a time. A change every 2 to 3 seconds. Pictures that do not fill the frame sit over a blurred copy. Cuts follow the eye.</span>
     <div class="lab">Format
       <div class="seg" id="formatSeg" role="group" aria-label="Format">
         <button type="button" data-f="9:16" aria-pressed="true">9:16</button>
@@ -704,14 +743,20 @@ body::before { animation: none; will-change: auto; }
         <option value="off">Off</option>
       </select>
     </label>
-    <label for="capFont">Caption font <select id="capFont"><option value="mix">Mix of 3 (auto)</option><option value="integral">Integral</option><option value="montserrat">Montserrat</option><option value="poppins">Poppins</option><option value="helvetica">Helvetica</option><option value="inter">Inter</option><option value="abril">Abril Fatface</option><option value="couture">Couture</option><option value="thunder">Thunder</option><option value="lemon">Lemon Milk</option><option value="gerbil">Gerbil</option><option value="bold">Bold</option><option value="clean">Clean</option><option value="serif">Serif</option><option value="mono">Mono</option></select></label>
+    <div class="lab" id="capFontWrap">Caption font
+      <button type="button" class="fontbtn" id="capFontBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="capFontList"><span id="capFontName">Mix of 3 (auto)</span><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="fontlist" id="capFontList" role="listbox" aria-label="Caption font"></div>
+      <select id="capFont" hidden aria-hidden="true" tabindex="-1"><option value="mix">Mix of 3 (auto)</option><option value="integral">Integral</option><option value="montserrat">Montserrat</option><option value="poppins">Poppins</option><option value="helvetica">Helvetica</option><option value="inter">Inter</option><option value="abril">Abril Fatface</option><option value="couture">Couture</option><option value="thunder">Thunder</option><option value="lemon">Lemon Milk</option><option value="gerbil">Gerbil</option><option value="bold">Bold</option><option value="clean">Clean</option><option value="serif">Serif</option><option value="mono">Mono</option></select>
+    </div>
     <button class="btn ghost" id="capShuffle" type="button">Shuffle fonts</button>
     <label for="capColor">Caption colour <select id="capColor"><option value="invert">Inverted (opposite of the video)</option><option value="cream">Cream</option><option value="white">White</option><option value="amber">Amber</option><option value="mint">Mint</option><option value="pink">Pink</option></select></label>
     <div class="sub-lab">Text on the video</div>
     <div id="ovList" class="ov-list"></div>
     <button class="btn small" id="ovAdd" type="button">Add text</button>
     <label for="capSize">Caption size <select id="capSize"><option value="0.8">Small</option><option value="1" selected>Normal</option><option value="1.25">Large</option><option value="1.5">Huge</option></select></label>
-    <label for="capPos">Caption position <select id="capPos"><option value="bottom">Bottom</option><option value="mid">Middle</option><option value="top">Top</option></select></label>
+    <label for="eyeMode">Cut flow (eye trace) <select id="eyeMode"><option value="smooth" selected>Smooth: each cut lands where the eye already is</option><option value="energy">Energy: jump on purpose</option><option value="off">Off</option></select></label>
+    <span class="note">Viewers look at the same spot at the same time. Smooth cuts put the next subject there, so the cut feels invisible. Energy breaks that on purpose for a jolt.</span>
+    <label for="capPos">Caption position <select id="capPos"><option value="bottom">Bottom</option><option value="low">Lower middle</option><option value="mid">Middle</option><option value="top">Top</option></select></label>
     <label class="check" for="fade"><input type="checkbox" id="fade" checked> Fade in and out</label>
     <label for="score">Soundtrack
       <select id="score">
@@ -726,12 +771,16 @@ body::before { animation: none; will-change: auto; }
       <div class="row" style="align-items:center"><label class="btn small filebtn" for="musicFile">Add audio file<input type="file" id="musicFile" accept="audio/*"></label><span class="note" id="musicName">None</span><button class="btn small" id="musicClear" type="button" hidden>Remove</button></div>
     </div>
     <label for="musicVol"><span class="lab-row">Music volume <output class="mono val" id="musicVolVal" for="musicVol">100%</output></span><input type="range" id="musicVol" min="0" max="1.5" step="0.05" value="1"></label>
+    <div class="lab">Voice
+      <button type="button" class="fontbtn voicepick" id="voiceBtn" aria-haspopup="dialog"><span class="voicepick-name">Choose a voice</span><svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
     <label for="voice">Voiceover
       <select id="voice"><option value="off" selected>Off</option><option value="server" disabled>Recorded voice (in export)</option><option value="browser">Browser voice (preview only)</option></select>
     </label>
-    <label id="voiceNameWrap" for="voiceName" hidden>Recorded voice <select id="voiceName"></select></label>
+    <label id="voiceNameWrap" for="voiceName" hidden style="display:none">Recorded voice <select id="voiceName"></select></label>
     <label for="narrVol"><span class="lab-row">Voice volume <output class="mono val" id="narrVolVal" for="narrVol">100%</output></span><input type="range" id="narrVol" min="0" max="1.5" step="0.05" value="1"></label>
     <label for="narrSpeed"><span class="lab-row">Voice speed <output class="mono val" id="narrSpeedVal" for="narrSpeed">1×</output></span><input type="range" id="narrSpeed" min="0.8" max="1.3" step="0.05" value="1"></label>
+    <label class="check" for="pointers"><input type="checkbox" id="pointers"> Point a red arrow at the subject</label>
     <label class="check" for="grain"><input type="checkbox" id="grain" checked> Film grain</label>
     <label class="check" for="vignette"><input type="checkbox" id="vignette" checked> Vignette</label>
     <div class="note">Exports record in real time, so keep this tab open and visible until it finishes.</div>
@@ -746,8 +795,11 @@ body::before { animation: none; will-change: auto; }
       <button class="btn small" id="addCard" type="button">Add title card</button>
     </div>
     <div class="edit-tools" id="editTools" aria-label="Edit all shots">
+      <button class="btn primary small" id="toolEye" type="button">Match eye trace</button>
+      <label class="check small-check" for="eyeShow"><input type="checkbox" id="eyeShow"> Show eye trace</label>
       <button class="btn small" id="toolIntro" type="button">Intro card</button>
       <button class="btn small" id="toolEnd" type="button">End card</button>
+      <button class="btn small" id="toolCta" type="button">Subscribe card</button>
       <button class="btn small" id="toolReverse" type="button">Reverse order</button>
       <button class="btn small" id="toolShuffle" type="button">Shuffle</button>
       <button class="btn small" id="toolBeat" type="button">Snap cuts to the beat</button>
@@ -764,7 +816,7 @@ body::before { animation: none; will-change: auto; }
     <div class="shot-list" id="shotList"></div>
     <div class="finder" id="finder" hidden>
       <div class="finder-head"><strong id="finderFor"></strong><button class="btn small" id="finderClose" type="button">Close</button></div>
-      <div class="row"><input type="text" id="finderQ" aria-label="Search words" placeholder="Search Wikimedia Commons, e.g. Sahara dunes" maxlength="120" style="flex:1 1 200px"><button class="btn primary small" id="finderGo" type="button">Search</button></div>
+      <div class="row"><input type="text" id="finderQ" aria-label="Search words" placeholder="Search free images, e.g. Sahara dunes" maxlength="120" style="flex:1 1 200px"><button class="btn primary small" id="finderGo" type="button">Search</button></div>
       <div class="status" id="finderStatus" role="status" aria-live="polite"></div>
       <div class="finder-grid" id="finderGrid"></div>
     </div>
@@ -808,7 +860,7 @@ const PALS = [['Ember', '#1b2a49', '#e8a14a'], ['Dusk', '#2d1b3d', '#f06c5b'], [
 
 const S = {
   images: [], shots: [], format: '9:16', grade: 'tungsten', trans: 'crossfade', transLen: 0.6,
-  overlays: [], capSize: 1, capPos: 'bottom', fade: true, res: '720', fps: 30, vfx: 'none', bars: false, flash: false, wm: '', capStyle: 'lower', capFont: 'mix', capColor: 'invert', mixSeed: 0, narrVol: 1, musicVol: 1, narrSpeed: 1, voiceName: '', grain: true, vignette: true, score: 'off', loop: true,
+  formula: 'attention', pointers: false, overlays: [], capSize: 1, capPos: 'bottom', fade: true, res: '720', fps: 30, vfx: 'none', bars: false, flash: false, wm: '', capStyle: 'lower', capFont: 'mix', capColor: 'invert', mixSeed: 0, narrVol: 1, musicVol: 1, narrSpeed: 1, voiceName: '', grain: true, vignette: true, score: 'off', loop: true,
   t: 0, playing: false, exporting: false, sample: false, voice: 'off', sources: []
 };
 let nid = 0; const uid = p => p + (++nid);
@@ -877,7 +929,7 @@ function relayout() {
     L.push({ sh, start, end: start + sh.dur, tr });
   });
   total = L.length ? L[L.length - 1].end : 0;
-  S.t = clamp(S.t, 0, Math.max(0, total));
+  S.t = clamp(S.t, 0, Math.max(0, total)); if (cardEls) eyeBadges();
 }
 function fmtTC(sec) { sec = Math.max(0, sec); const m = Math.floor(sec / 60), s = Math.floor(sec % 60), f = Math.floor((sec % 1) * 30); return `${pad(m)}:${pad(s)}:${pad(f)}`; }
 function updateMeta() {
@@ -923,7 +975,7 @@ function drawMoved(img, sh, p, lt) {
   const fit = sh.fit === 'fit';
   if (fit) { const sb = Math.max(W / img.w, H / img.h) * 1.15; ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sb, sb); ctx.drawImage(img.blur, -img.w / 2, -img.h / 2, img.w, img.h); ctx.restore(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0, W, H); }
   const s0 = fit ? Math.min(W / img.w, H / img.h) : Math.max(W / img.w, H / img.h), m = moveParams(sh.move, p, lt, sh.k);
-  const z = m.z * (1 + Math.abs(m.rot) * Math.max(W / H, H / W) * 1.3);
+  const z = m.z * punchZ(sh, lt) * (1 + Math.abs(m.rot) * Math.max(W / H, H / W) * 1.3);
   const sx = Math.max(0, (img.w * s0 * z - W) / 2), sy = Math.max(0, (img.h * s0 * z - H) / 2);
   const fcx = sh.fx == null ? .5 : sh.fx, fcy = sh.fy == null ? .5 : sh.fy, tx = clamp(m.px * sx - (fcx - .5) * 1.8 * sx, -sx, sx), ty = clamp(m.py * sy - (fcy - .5) * 1.8 * sy, -sy, sy);
   ctx.save(); ctx.translate(W / 2 + tx, H / 2 + ty); ctx.rotate(m.rot); ctx.scale(s0 * z, s0 * z);
@@ -1024,22 +1076,24 @@ function drawCaption(it, t) {
   const sh = it.sh, title = !sh.imgId || !S.images.some(x => x.id === sh.imgId), wordsMode = S.capStyle === 'words' && !title;
   let text = ((wordsMode ? (sh.say || sh.caption) : sh.caption) || '').trim();
   if (!text || (S.capStyle === 'off' && !title)) return;
-  const d = sh.dur, lt = t - it.start, out = 1 - smooth((lt - (d - .55)) / .35);
-  if (out <= 0 || lt < .2) return;
+  const fm = formulaOn(), d = sh.dur, lt = t - it.start, out = 1 - smooth((lt - (d - (fm ? .22 : .55))) / (fm ? .16 : .35));
+  if (out <= 0 || lt < (fm ? .04 : .2)) return;
   const [fw, ff, upper, fs0] = fontFor(it), fs = fs0 * (S.capSize || 1), inv = S.capColor === 'invert', [colMain, colAcc] = CAP_COLORS[S.capColor] || CAP_COLORS.invert;
   if (upper) text = text.toUpperCase();
   if (wordsMode) {
     const all = text.split(/\s+/), size = Math.round(Math.min(W, H) * .064 * (inv ? 1.25 : 1) * fs), per = 7;
     const span = sh.audio ? sh.audio.duration / (S.narrSpeed || 1) : Math.max(1, sh.dur - 1.3), wt = all.map(w => w.length + 2), tot = wt.reduce((a, b) => a + b, 0);
-    let acc = 0, idx = -1; for (let i = 0; i < all.length; i++) { if (lt >= .3 + span * acc / tot) idx = i; acc += wt[i]; }
-    const page = Math.max(0, Math.floor(idx / per)), words = all.slice(page * per, page * per + per), base = page * per;
+    let acc = 0, idx = -1; const cum = []; for (let i = 0; i < all.length; i++) { cum.push(acc); if (lt >= VLEAD + span * acc / tot) idx = i; acc += wt[i]; }
+    let page = Math.max(0, Math.floor(idx / per)), words = all.slice(page * per, page * per + per), base = page * per, pop = 1;
+    if (fm) { if (idx < 0) idx = 0; const cks = chunkWords(all), c = cks.find(c => idx >= c[0] && idx <= c[1]) || cks[0]; words = all.slice(c[0], c[1] + 1); base = c[0]; pop = 1 + .1 * Math.max(0, 1 - (lt - (VLEAD + span * cum[c[0]] / tot)) / .13); }
     ctx.save(); ctx.font = `${fw} ${size}px ${ff}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-    const lines = wrapLines(words, W * .84), lh = size * 1.2, th = lines.length * lh, y0 = S.capPos === 'top' ? H * .14 : S.capPos === 'mid' ? H / 2 - th / 2 : H * .74 - th / 2, sp = ctx.measureText(' ').width;
+    const lines = wrapLines(words, W * .84), lh = size * 1.2, th = lines.length * lh, y0 = S.capPos === 'top' ? H * .14 : S.capPos === 'mid' ? H / 2 - th / 2 : S.capPos === 'low' ? H * .70 - th / 2 : H * .74 - th / 2, sp = ctx.measureText(' ').width;
+    if (pop !== 1) { ctx.translate(W / 2, y0 + th / 2); ctx.scale(pop, pop); ctx.translate(-W / 2, -(y0 + th / 2)); }
     const g = smooth((lt - .2) / .4) * out; if (!inv && (!S.capPos || S.capPos === 'bottom')) { ctx.fillStyle = lin(ctx.createLinearGradient(0, H * .45, 0, H), [[0, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${.6 * g})`]]); ctx.fillRect(0, H * .45, W, H * .55); }
     ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = size * .35; let n = 0;
     lines.forEach((ln, li) => {
       const widths = ln.map(w => ctx.measureText(w).width), lw = widths.reduce((a, b) => a + b, 0) + sp * (ln.length - 1); let x = W / 2 - lw / 2;
-      ln.forEach((w, wi) => { const gi = base + n++, al = out * (gi <= idx ? 1 : .4), yy = y0 + li * lh - (gi === idx ? size * .05 : 0); if (inv) inkInverted({ x, y: yy, w: widths[wi], h: size }, al, c => { ctx.fillStyle = c; ctx.fillText(w, x, yy); }); else { ctx.globalAlpha = al; ctx.fillStyle = gi === idx ? colAcc : colMain; ctx.fillText(w, x, yy); } x += widths[wi] + sp; });
+      ln.forEach((w, wi) => { const gi = base + n++, al = out * (fm || gi <= idx ? 1 : .4), yy = y0 + li * lh - (gi === idx ? size * .05 : 0); if (inv) inkInverted({ x, y: yy, w: widths[wi], h: size }, al, c => { ctx.fillStyle = c; ctx.fillText(w, x, yy); }); else { ctx.globalAlpha = al; ctx.fillStyle = gi === idx ? colAcc : colMain; ctx.fillText(w, x, yy); } x += widths[wi] + sp; });
     });
     ctx.restore(); return;
   }
@@ -1047,7 +1101,7 @@ function drawCaption(it, t) {
   ctx.save();
   ctx.font = `${fw} ${size}px ${ff}`;
   const maxW = W * (center ? .82 : .8), lines = wrapLines(text.split(/\s+/), maxW).map(l => l.join(' '));
-  const lh = size * 1.14, th = lines.length * lh, x0 = center ? W / 2 : W * .09, y0 = center ? H / 2 - th / 2 : S.capPos === 'top' ? H * .14 : S.capPos === 'mid' ? H / 2 - th / 2 : H * .86 - th;
+  const lh = size * 1.14, th = lines.length * lh, x0 = center ? W / 2 : W * .09, y0 = center ? H / 2 - th / 2 : S.capPos === 'top' ? H * .14 : S.capPos === 'mid' ? H / 2 - th / 2 : S.capPos === 'low' ? H * .72 - th : H * .86 - th;
   if (!center && !inv && (!S.capPos || S.capPos === 'bottom')) { const a = smooth((lt - .2) / .5) * out; ctx.fillStyle = lin(ctx.createLinearGradient(0, H * .5, 0, H), [[0, 'rgba(0,0,0,0)'], [1, `rgba(0,0,0,${.6 * a})`]]); ctx.fillRect(0, H * .5, W, H * .5); }
   ctx.textAlign = center ? 'center' : 'left'; ctx.textBaseline = 'top'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = size * .4;
   lines.forEach((ln, i) => {
@@ -1134,8 +1188,9 @@ function render() {
   if (S.flash) drawFlash(t);
   if (S.bars) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H * .11); ctx.fillRect(0, H * .89, W, H * .11); }
   act.forEach(it => drawCaption(it, t));
-  drawOverlays(t);
+  drawOverlays(t); drawPointer(t, act);
   drawWatermark();
+  if (S.showEye && !S.exporting && !measureRes) drawEyeGuide(t, act);
   const live = (S.playing || S.exporting) && S.fade !== false, fin = live && t < .35 ? 1 - t / .35 : 0, fout = live && t > total - .5 ? (t - (total - .5)) / .5 : 0, fa = Math.max(fin, fout);
   if (fa > 0) { ctx.fillStyle = `rgba(0,0,0,${clamp(fa, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
   syncUI();
@@ -1176,15 +1231,15 @@ function stopScore() {
 function duckEnv(duck, t0) {
   duck.gain.value = 1; if (S.voice !== 'server') return; const r = S.narrSpeed || 1;
   L.filter(it => it.sh.audio).forEach(it => {
-    const a = t0 + (it.start + .3 - S.t) - .08, b = a + .08 + it.sh.audio.duration / r + .2; if (b <= t0) return;
-    duck.gain.setTargetAtTime(.28, Math.max(t0, a), .12); duck.gain.setTargetAtTime(1, Math.max(t0, b), .35);
+    const a = t0 + (it.start + VLEAD - S.t) - .08, b = a + .08 + it.sh.audio.duration / r + .2; if (b <= t0) return;
+    duck.gain.setTargetAtTime(formulaOn() ? .2 : .28, Math.max(t0, a), .12); duck.gain.setTargetAtTime(1, Math.max(t0, b), .35);
   });
 }
 function startScore(recDest) {
-  stopScore(); if (S.score === 'off' || !total) return;
-  const mood = MOODS[S.score] || MOODS.calm, ac = audio(), master = ac.createGain(), mon = ac.createGain(), lp = ac.createBiquadFilter(), duck = ac.createGain();
-  lp.type = 'lowpass'; lp.frequency.value = 1800; master.gain.value = 0; mon.gain.value = S.exporting ? 0 : 1;
-  master.connect(duck); duck.connect(mon); mon.connect(ac.destination); if (recDest) duck.connect(recDest); lp.connect(master);
+  stopScore(); if (S.score === 'off' || !total) return; recDest = recDest || curBus; if (!recDest) return;
+  const mood = MOODS[S.score] || MOODS.calm, ac = audio(), master = ac.createGain(), lp = ac.createBiquadFilter(), duck = ac.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 1800; master.gain.value = 0;
+  master.connect(duck); duck.connect(recDest.input); lp.connect(master);
   const t0 = ac.currentTime + .08, spb = 60 / mood.bpm; duckEnv(duck, t0);
   const pk = (S.voice === 'browser' ? .35 : .8) * S.musicVol; master.gain.setValueAtTime(0, t0); master.gain.linearRampToValueAtTime(pk, t0 + .8);
   master.gain.setValueAtTime(pk, Math.max(t0 + .8, t0 + total - 1.2)); master.gain.linearRampToValueAtTime(0, t0 + total);
@@ -1280,7 +1335,7 @@ function saveVideo() { return saveBlob(lastBlob, `reelwright-${S.format.replace(
 function renderShots() {
   const list = $('shotList'), before = {}; let had = false;
   if (!RM.matches && list.children.length) Object.keys(cardEls).forEach(id => { const c = cardEls[id]; if (c && c.isConnected) { before[id] = c.getBoundingClientRect(); had = true; } });
-  const sl = list.scrollLeft; renderShotsRaw(); list.scrollLeft = sl;
+  const sl = list.scrollLeft; renderShotsRaw(); list.scrollLeft = sl; eyeBadges();
   if (RM.matches || !had || !list.animate) return;
   Object.keys(cardEls).forEach(id => {
     const c = cardEls[id], o = before[id]; if (!c) return;
@@ -1297,7 +1352,7 @@ function renderShotsRaw() {
     const moveSel = h('select', { id: 'mv-' + sh.id }), strength = h('input', { type: 'range', min: .5, max: 1.5, step: .1, id: 'k-' + sh.id });
     if (title) PALS.forEach((p, n) => moveSel.append(h('option', { value: n, text: p[0] }))); else MOVES.forEach(m => moveSel.append(h('option', { value: m[0], text: m[1] })));
     moveSel.value = title ? sh.palette : sh.move; strength.value = sh.k;
-    moveSel.addEventListener('change', () => { if (title) sh.palette = +moveSel.value; else sh.move = moveSel.value; render(); });
+    moveSel.addEventListener('change', () => { if (title) sh.palette = +moveSel.value; else { sh.move = moveSel.value; sh.locked = true; eyeBadges(); } render(); });
     strength.addEventListener('input', () => { sh.k = +strength.value; render(); });
     const dur = h('input', { type: 'range', min: 1.5, max: 15, step: .5, id: 'd-' + sh.id }); dur.value = sh.dur;
     const durLab = h('span', { class: 'dur mono', text: sh.dur.toFixed(1) + 's' });
@@ -1306,7 +1361,7 @@ function renderShotsRaw() {
     cap.addEventListener('input', () => { sh.caption = cap.value; render(); });
     const say = h('textarea', { class: 'say', id: 'n-' + sh.id, maxlength: 400, rows: 2, placeholder: 'What the narrator says over this shot' }); say.value = sh.say || '';
     const vnote = h('div', { class: 'vnote' });
-    const vtext = () => { vnote.textContent = sh.audio ? `Voice ready, ${sh.audio.duration.toFixed(1)} s` : ((sh.say || '').trim() && Web.tts ? 'Voice not recorded yet' : ''); };
+    const vtext = () => { vnote.textContent = sh.audio ? `Voice ready, ${sh.audio.duration.toFixed(1)} s` : ((sh.say || '').trim() && canVoice() ? 'Voice not recorded yet' : ''); };
     say.addEventListener('input', () => { sh.say = say.value; if (sh.audioKey !== sh.say.trim()) { sh.audio = null; sh.audioKey = ''; } vtext(); }); vtext();
     const thumb = h('button', { class: 'thumb', type: 'button', 'aria-label': `Preview shot ${i + 1}`, onclick: () => { pause(); const it = L[S.shots.indexOf(sh)]; S.t = it.start + Math.min(it.sh.dur * .4, 1.4); render(); } },
       img ? h('img', { src: img.thumb, alt: '', class: (sh._seen !== sh.imgId ? 'fresh' : '') }) : h('div', { class: 'bd' + (sh.pending ? ' sk' : ''), style: `background:linear-gradient(135deg,${PALS[sh.palette % PALS.length][1]},${PALS[sh.palette % PALS.length][2]});` + (sh.pending ? shimmerDelay() : '') }),
@@ -1324,7 +1379,7 @@ function renderShotsRaw() {
         h('label', { for: 'n-' + sh.id }, 'Voiceover', say), vnote,
         h('div', { class: 'shot-actions' },
           h('button', { class: 'btn small', type: 'button', hidden: !Web.images, onclick: () => openFinder(sh) }, 'Find image'),
-          h('button', { class: 'btn small', type: 'button', hidden: !Web.tts, onclick: async () => { webStatus(''); try { await speakShot(sh); renderShots(); touch(); } catch (e) { webStatus(e.message, true); } } }, 'Record voice'), more)));
+          h('button', { class: 'btn small', type: 'button', hidden: !canVoice(), onclick: async () => { webStatus(''); try { await speakShot(sh); renderShots(); touch(); } catch (e) { webStatus(e.message, true); } } }, 'Record voice'), more)));
     if (isNew) { card.classList.add('unveil'); card.style.setProperty('--i', Math.min(i, 8)); }
     if (S.shots.length > 1) { const grip = h('button', { class: 'grip', type: 'button', 'aria-label': `Drag to reorder shot ${i + 1}. Left and right arrow keys also move it.` }, svg(ICON.grip, { width: 16, height: 16 })); card.append(grip); initDrag(grip, card, i); }
     cardEls[sh.id] = card; list.append(card);
@@ -1361,7 +1416,7 @@ async function addFiles(files) {
     catch (e) { bad.push(f.name); }
   }
   status(bad.length ? `Added ${ok}. Could not read ${bad.join(', ')}. Use JPG, PNG or WebP.` : `Added ${ok} image${ok === 1 ? '' : 's'}${wasSample ? ', sample scenes removed' : ''}.`, !!bad.length);
-  S.t = 0; renderShots(); touch();
+  eyeAuto(); S.t = 0; renderShots(); touch();
 }
 function loadSample() {
   S.sample = true;
@@ -1386,7 +1441,7 @@ function autoArrange() {
     if (sents.length) shots.push(newShot(null, 0, { dur: 3, caption: trimWords(sents[0], 9), k: .8 }));
     S.images.forEach((im, i) => shots.push(newShot(im.id, i, {})));
   } else sents.slice(0, 6).forEach((s, i) => shots.push(newShot(null, i, { dur: 3, caption: trimWords(s, 12), k: .8 })));
-  S.shots = shots; S.t = 0; renderShots(); touch(); status(`Arranged ${shots.length} shot${shots.length === 1 ? '' : 's'}. Adjust anything below.`);
+  S.shots = shots; applyFormula(); S.t = 0; renderShots(); touch(); status(`Arranged ${shots.length} shot${shots.length === 1 ? '' : 's'}. Adjust anything below.`);
 }
 let samplFn = null, planning = false;
 function sampleErr(e) {
@@ -1427,7 +1482,7 @@ function applyPlan(plan) {
   });
   if (!shots.length) throw { code: 'invalid_json' };
   S.images.forEach((im, i) => { if (!shots.some(s => s.imgId === im.id)) shots.push(newShot(im.id, i, {})); });
-  S.shots = shots; if (GRADES.some(g => g[0] === plan.grade)) { S.grade = plan.grade; $('grade').value = plan.grade; }
+  S.shots = shots; applyFormula(); if (GRADES.some(g => g[0] === plan.grade)) { S.grade = plan.grade; $('grade').value = plan.grade; }
   if (TRANS.some(g => g[0] === plan.transition)) { S.trans = plan.transition; $('trans').value = plan.transition; }
   S.t = 0; renderShots(); touch(); FX.bp.plan.done('Planned'); status(`Claude planned ${shots.length} shots${plan.title ? ': ' + String(plan.title).slice(0, 60) : ''}.`);
 }
@@ -1551,10 +1606,10 @@ async function aiInit() {
   let health; try { const r = await fetch('/api/health', { cache: 'no-store' }); if (!r.ok) return; health = await r.json(); } catch (e) { return; }
   if (!health || typeof health.ok !== 'boolean') return;
   $('ai').hidden = false;
-  Web.tts = !!health.tts; Web.images = !!health.images;
-  if (Array.isArray(health.voices) && health.voices.length > 1) { const vs = $('voiceName'); health.voices.forEach(v => vs.append(h('option', { value: v, text: v.charAt(0).toUpperCase() + v.slice(1) }))); vs.value = health.voice || health.voices[0]; S.voiceName = vs.value; $('voiceNameWrap').hidden = false; }
+  Web.serverTts = !!health.tts; Web.images = !!health.images; Web.serverVoices = Array.isArray(health.voices) ? health.voices : [];
+  if (Array.isArray(health.voices) && health.voices.length > 1) { const vs = $('voiceName'); health.voices.forEach(v => vs.append(h('option', { value: v, text: v.charAt(0).toUpperCase() + v.slice(1) }))); vs.value = health.voice || health.voices[0]; S.voiceName = vs.value; }
   $('research').hidden = !Web.images; $('autopilot').hidden = !Web.images; $('rPolishWrap').hidden = !health.ok;
-  $('findWeb').hidden = !Web.images; $('voiceAll').hidden = !Web.tts; $('voice').querySelector('option[value="server"]').disabled = !Web.tts;
+  $('findWeb').hidden = !Web.images; syncVoiceUI();
   renderShots();
   const max = health.maxSeconds || 10;
   [...$('aiLen').options].forEach(o => { if (+o.value > max) o.remove(); });
@@ -1568,7 +1623,7 @@ async function aiInit() {
 $('aiGo').addEventListener('click', aiGenerate);
 $('aiSave').addEventListener('click', () => saveBlob(aiBlob, `reelwright-ai-${Date.now()}.mp4`, $('aiInfo')));
 /* ---------- voiceover and web images (need the /api routes) ---------- */
-const Web = { tts: false, images: false };
+const Web = { tts: false, images: false, serverTts: false, serverVoices: [] };
 const Narr = { srcs: [], timers: [], gain: null };
 function narrCount() { return S.shots.filter(s => s.audio).length; }
 function stopNarr() {
@@ -1578,29 +1633,30 @@ function stopNarr() {
   if (Narr.gain) { try { Narr.gain.disconnect(); } catch (e) { } Narr.gain = null; }
 }
 function startNarr(recDest) {
-  stopNarr(); if (S.voice === 'off' || !total) return;
+  stopNarr(); if (S.voice === 'off' || !total) return; recDest = recDest || curBus; if (!recDest) return;
   if (S.voice === 'server') {
     const items = L.filter(it => it.sh.audio); if (!items.length) return;
-    const ac = audio(), g = ac.createGain(), mon = ac.createGain();
-    mon.gain.value = S.exporting ? 0 : 1; g.connect(mon); mon.connect(ac.destination); if (recDest) g.connect(recDest);
+    const ac = audio(), g = ac.createGain(); g.connect(recDest.input);
     g.gain.value = S.narrVol; Narr.gain = g; const now = ac.currentTime, rate = S.narrSpeed || 1;
     items.forEach(it => {
-      const buf = it.sh.audio, at = now + .05 + (it.start + .3 - S.t);
+      const buf = it.sh.audio, at = now + .05 + (it.start + VLEAD - S.t);
       if (at + buf.duration / rate <= now) return;
-      const s = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = rate; s.connect(g);
+      const s = ac.createBufferSource(), vg = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate; vg.gain.value = formulaOn() ? voiceGain(buf) : 1; s.connect(vg); vg.connect(g);
       if (at >= now) s.start(at); else s.start(now, (now - at) * rate);
       Narr.srcs.push(s);
     });
   } else if (S.voice === 'browser' && !S.exporting && window.speechSynthesis) {
     L.forEach(it => {
       const text = (it.sh.say || '').trim(); if (!text || S.t > it.end - .5) return;
-      const delay = Math.max(0, (it.start + .3 - S.t) * 1000);
-      Narr.timers.push(setTimeout(() => { try { speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } catch (e) { } }, delay));
+      const delay = Math.max(0, (it.start + VLEAD - S.t) * 1000);
+      Narr.timers.push(setTimeout(() => { try { const u = new SpeechSynthesisUtterance(text), dv = pickEngine() === 'device' ? deviceVoices().find(x => x.voiceURI === pickId()) : null; if (dv) { u.voice = dv; u.lang = dv.lang; } u.rate = S.narrSpeed || 1; speechSynthesis.speak(u); } catch (e) { } }, delay));
     });
   }
 }
-function startAudio(dest) { startScore(dest); startNarr(dest); }
-function stopAudio() { stopScore(); stopNarr(); }
+let curBus = null;
+function retireBus() { const b = curBus; curBus = null; if (b) setTimeout(() => b.nodes.forEach(n => { try { n.disconnect(); } catch (e) { } }), 600); }
+function startAudio(dest) { retireBus(); curBus = makeBus(dest); startScore(curBus); startNarr(curBus); }
+function stopAudio() { stopScore(); stopNarr(); retireBus(); }
 
 function getCode() {
   const c = ($('aiCode').value || '').trim();
@@ -1613,13 +1669,21 @@ function webStatus(msg, err) { const el = $('webStatus'); el.textContent = msg |
 async function speakShot(sh) {
   const text = (sh.say || '').trim(); if (!text) throw { message: 'Write a voiceover line first.' };
   if (sh.audio && sh.audioKey === text) return;
+  const eng = pickEngine(); if (eng === 'device') throw { message: 'Device voices cannot be recorded into the video. Pick a studio voice.' };
+  if (eng === 'studio') {
+    const { pcm, sr } = await studioPcm(text, pickId() || 'af_heart', p => webStatus(`Getting the studio voice ready ${Math.round(p * 100)}%...`));
+    const buf = trimBuf(pcmToBuffer(pcm, sr)); sh.audio = buf; sh.audioBlob = wavBlob(buf.getChannelData(0), buf.sampleRate); sh.audioKey = text; sh.dur = voiceDur(sh, buf); return;
+  }
+  if (eng !== 'server') throw { message: 'Choose a voice first (Sound panel, Voice).' };
   const code = needCode(); let r;
-  try { r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-access-code': code }, body: JSON.stringify({ text, voice: S.voiceName || undefined }) }); }
+  try { r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-access-code': code }, body: JSON.stringify({ text: prepSpeech(text), voice: S.voiceName || pickId() || undefined }) }); }
   catch (e) { throw { message: 'Network problem while making the voice.' }; }
   if (!r.ok) { let m = ''; try { m = (await r.json()).error; } catch (e) { } throw { status: r.status, message: r.status === 401 ? 'Wrong access code.' : (m || `Voice request failed (${r.status}).`) }; }
-  let buf, raw; try { raw = await r.arrayBuffer(); buf = await audio().decodeAudioData(raw.slice(0)); } catch (e) { throw { message: 'The voice audio could not be decoded.' }; }
-  sh.audio = buf; sh.audioBlob = new Blob([raw], { type: 'audio/mpeg' }); sh.audioKey = text; sh.dur = clamp(Math.max(sh.dur, buf.duration + .8), 1.5, 15);
+  let buf, raw; try { raw = await r.arrayBuffer(); buf = await decodeVoice(raw.slice(0)); } catch (e) { throw { message: 'The voice audio could not be decoded.' }; }
+  sh.audio = buf; sh.audioBlob = new Blob([raw], { type: 'audio/mpeg' }); sh.audioKey = text; sh.dur = voiceDur(sh, buf);
 }
+/* a shot lasts as long as its voice plus a short breath, so there is no dead air */
+function voiceDur(sh, buf) { const need = buf.duration / (S.narrSpeed || 1) + VLEAD + VTAIL; return clamp(S.formula === 'off' ? Math.max(sh.dur, need + .4) : need, 1.2, 15); }
 async function voiceAll(auto) {
   const todo = S.shots.filter(s => (s.say || '').trim()); if (!todo.length) { webStatus('Add voiceover lines to your shots first.', true); return 0; }
   let done = 0, failed = 0, last = '';
@@ -1648,7 +1712,7 @@ async function useResult(r, target) {
   S.images.push(im); S.sample = false;
   if (target && S.shots.includes(target)) { const old = target.imgId; target.imgId = im.id; if (old && !S.shots.some(s => s.imgId === old)) dropImage(old); }
   else S.shots.push(newShot(im.id, S.shots.length));
-  return im;
+  eyeAuto(); return im;
 }
 function refreshCredits() {
   const used = new Set(S.shots.map(s => s.imgId)), lines = S.images.filter(i => i.credit && used.has(i.id)).map(i => {
@@ -1668,7 +1732,7 @@ function openFinder(target) {
 }
 async function runFinder() {
   if (finderBusy) return; const q = $('finderQ').value.trim(); if (!q) { $('finderStatus').textContent = 'Type something to search for.'; return; }
-  finderBusy = true; FX.savedView = false; $('finderGo').disabled = true; $('finderStatus').textContent = 'Searching Wikimedia Commons...';
+  finderBusy = true; FX.savedView = false; $('finderGo').disabled = true; $('finderStatus').textContent = 'Searching Commons, NASA and museum collections...';
   const grid = $('finderGrid'); grid.textContent = '';
   const sk = Array.from({ length: 8 }, () => { const t = h('div', { class: 'tile' }, h('div', { class: 'sk', style: shimmerDelay() })); grid.append(t); return t; });
   try {
@@ -1706,11 +1770,13 @@ async function buildFromScript() {
         } catch (e) { missed++; if (e.status === 401) { status('Wrong access code.', true); break; } }
       }
     }
-    let voiced = 0; S.shots.forEach(x => { x.pending = false; });
-    if (Web.tts) { FX.bp.build.run(.85, 'Recording voices'); voiced = await voiceAll(true); }
+    let stk = 0; try { stk = await stockFill(S.shots); if (stk) { missed = Math.max(0, missed - stk); renderShots(); touch(); } } catch (e) { }
+    S.shots.forEach(x => { x.pending = false; }); applyFormula();
+    let voiced = 0;
+    if (canVoice()) { FX.bp.build.run(.85, 'Recording voices'); voiced = await voiceAll(true); }
     renderShots(); touch(); S.t = 0; render(); FX.bp.build.done('Video built');
-    const parts = [`Built ${S.shots.length} shots`]; if (Web.images) parts.push(`${imgs} web image${imgs === 1 ? '' : 's'}`); if (Web.tts) parts.push(`${voiced} voice line${voiced === 1 ? '' : 's'}`);
-    status(parts.join(', ') + (missed ? `. ${missed} line${missed === 1 ? '' : 's'} had no image; use Find image on those shots.` : '.') + (!Web.images && !Web.tts ? ' Connect the server to add web images and recorded voice.' : ''), false);
+    const parts = [`Built ${S.shots.length} shots`]; if (Web.images) parts.push(`${imgs} web image${imgs === 1 ? '' : 's'}`); if (stk) parts.push(`${stk} stock illustration${stk === 1 ? '' : 's'}`); if (canVoice()) parts.push(`${voiced} voice line${voiced === 1 ? '' : 's'}`);
+    status(parts.join(', ') + (missed ? `. ${missed} line${missed === 1 ? '' : 's'} had no image; use Find image on those shots.` : '.') + (!Web.images && !canVoice() ? ' Connect the server to add web images and recorded voice.' : ''), false);
     webStatus('');
   } finally { building = false; $('buildScript').disabled = false; S.shots.forEach(x => { x.pending = false; }); if (FX.bp.build.state() !== 'done') FX.bp.build.idle(); }
 }
@@ -1742,9 +1808,10 @@ async function runResearch(forcedTitle) {
       if (!done) missed++;
     }
     S.shots.forEach(x => { x.pending = false; });
-    let voiced = 0; if (Web.tts) { FX.bp.r.run(.9, 'Recording voices'); rStatus('Recording the voiceover...'); voiced = await voiceAll(true); }
+    try { const stk = await stockFill(S.shots); if (stk) { imgs += stk; missed = Math.max(0, missed - stk); renderShots(); touch(); } } catch (e) { }
+    applyFormula(); let voiced = 0; if (canVoice()) { FX.bp.r.run(.9, 'Recording voices'); rStatus('Recording the voiceover...'); voiced = await voiceAll(true); }
     renderShots(); touch(); S.t = 0; render(); webStatus(''); FX.bp.r.done('Video built');
-    rStatus(`Built ${data.scenes.length} scenes (${S.shots.length - 1} shots) from the Wikipedia article "${data.title}"${data.polished ? ', narration rewritten by a free AI writer' : ''}, ${imgs} reference image${imgs === 1 ? '' : 's'}${Web.tts ? `, ${voiced} voice line${voiced === 1 ? '' : 's'}` : ''}.${missed ? ` ${missed} scene${missed === 1 ? '' : 's'} had no image; use Find image on them.` : ''} Sources are listed under the shots.`);
+    rStatus(`Built ${data.scenes.length} scenes (${S.shots.length - 1} shots) from the Wikipedia article "${data.title}"${data.polished ? ', narration rewritten by a free AI writer' : ''}, ${imgs} reference image${imgs === 1 ? '' : 's'}${canVoice() ? `, ${voiced} voice line${voiced === 1 ? '' : 's'}` : ''}.${missed ? ` ${missed} scene${missed === 1 ? '' : 's'} had no image; use Find image on them.` : ''} Sources are listed under the shots.`);
     if (data.alternatives && data.alternatives.length) {
       $('rAlt').append(h('span', { class: 'note', text: 'Wrong article? Try:' }));
       data.alternatives.forEach(t => $('rAlt').append(h('button', { class: 'btn small', type: 'button', onclick: () => runResearch(t) }, t)));
@@ -1883,7 +1950,7 @@ function initTabs() {
     ['idea', 'Idea', [idea, ideaRow, planStatus]],
     ['auto', 'Auto', [$('autopilot')], $('autopilot')],
     ['research', 'Research', [$('research')], $('research')],
-    ['script', 'Script', [scriptLab, narr, build, buildNote, h('div', { class: 'status', id: 'scriptStatus', role: 'status', 'aria-live': 'polite' })]],
+    ['script', 'Script', [scriptLab, narr, h('div', { class: 'lab' }, 'Narration voice', h('button', { type: 'button', class: 'fontbtn voicepick', 'aria-haspopup': 'dialog' }, h('span', { class: 'voicepick-name', text: 'Choose a voice' }))), build, buildNote, h('div', { class: 'status', id: 'scriptStatus', role: 'status', 'aria-live': 'polite' })]],
     ['images', 'Images', [drop, imgRow, h('div', { class: 'sub-lab', text: 'Or download an image from a link' }), h('div', { class: 'row' }, h('input', { type: 'text', id: 'linkUrl', placeholder: 'https://example.com/photo.jpg', 'aria-label': 'Image link', style: 'flex:1 1 200px' }), h('button', { class: 'btn small', id: 'linkGo', type: 'button' }, 'Add from link')), h('div', { class: 'status', id: 'linkStatus', role: 'status', 'aria-live': 'polite' })]],
     ['ai', 'AI clip', [$('ai')], $('ai')]
   ];
@@ -2138,17 +2205,22 @@ const DB = {
   get(k) { return this.run('readonly', s => s.get(k)); },
   set(k, v) { return this.run('readwrite', s => s.put(v, k)); }
 };
-const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade'];
+const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos', 'eyeMode', 'formula'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade', 'pointers', 'stockAuto'];
 function readSettings() {
   const st = { format: S.format, idea: $('idea').value, script: $('script').value, topic: $('topic').value, wm: $('wm').value };
-  SETTING_SELECTS.concat(SETTING_RANGES).forEach(id => { st[id] = $(id).value; }); SETTING_CHECKS.forEach(id => { st[id] = $(id).checked; }); st.voiceName = S.voiceName || ''; st.overlays = JSON.parse(JSON.stringify(S.overlays || [])); st.mixSeed = S.mixSeed || 0;
+  SETTING_SELECTS.concat(SETTING_RANGES).forEach(id => { st[id] = $(id).value; }); SETTING_CHECKS.forEach(id => { st[id] = $(id).checked; }); st.voiceName = S.voiceName || ''; st.voicePick = S.voicePick || ''; st.overlays = JSON.parse(JSON.stringify(S.overlays || [])); st.mixSeed = S.mixSeed || 0;
   return st;
 }
+let applying = false;
 function applySettings(st) {
+  applying = true; try { applySettingsRaw(st); } finally { applying = false; }
+}
+function applySettingsRaw(st) {
   SETTING_SELECTS.forEach(id => { if (st[id] == null) return; const el = $(id), opt = [...el.options].find(o => o.value === String(st[id])); if (opt && !opt.disabled) { el.value = st[id]; dispatch(el, 'change'); } });
   SETTING_RANGES.forEach(id => { if (st[id] != null) { $(id).value = st[id]; dispatch($(id), 'input'); } });
   SETTING_CHECKS.forEach(id => { if (st[id] != null) { $(id).checked = !!st[id]; dispatch($(id), 'change'); } });
   ['idea', 'script', 'topic', 'wm'].forEach(id => { if (typeof st[id] === 'string') $(id).value = st[id]; }); S.wm = $('wm').value;
+  if (st.voicePick) { S.voicePick = st.voicePick; syncVoiceUI(); }
   if (st.voiceName && $('voiceName') && [...$('voiceName').options].some(o => o.value === st.voiceName)) { $('voiceName').value = st.voiceName; S.voiceName = st.voiceName; }
   if (st.mixSeed != null) S.mixSeed = st.mixSeed | 0;
   if (Array.isArray(st.overlays)) { S.overlays = JSON.parse(JSON.stringify(st.overlays)); renderOverlays(); }
@@ -2173,7 +2245,7 @@ async function restoreProject(given) {
   if (p.music && p.music.blob) { try { await setMusic(p.music.blob, p.music.name, false); } catch (e) { } }
   if (p.settings) applySettings(p.settings);
   for (const s of S.shots) {
-    if (s.audioBlob && (s.audioKey === (s.say || '').trim() || /^rec:/.test(s.audioKey))) { try { s.audio = await audio().decodeAudioData(await s.audioBlob.arrayBuffer()); } catch (e) { s.audio = null; s.audioBlob = null; s.audioKey = ''; } }
+    if (s.audioBlob && (s.audioKey === (s.say || '').trim() || /^rec:/.test(s.audioKey))) { try { s.audio = await decodeVoice(await s.audioBlob.arrayBuffer()); } catch (e) { s.audio = null; s.audioBlob = null; s.audioKey = ''; } }
     else { s.audioBlob = null; s.audioKey = ''; }
   }
   S.t = 0; renderShots(); touch(); Hist.reset(); return true;
@@ -2238,14 +2310,14 @@ function openFocus(sh) {
   const wrap = h('div', { class: 'focus-wrap' }), dot = h('i', { class: 'focus-dot' }), im = h('img', { src: img.thumb, alt: 'Tap where the camera should look' });
   wrap.append(im, dot);
   const place = () => { dot.style.left = (sh.fx * 100) + '%'; dot.style.top = (sh.fy * 100) + '%'; }; place();
-  const setFrom = e => { const r = wrap.getBoundingClientRect(); sh.fx = clamp((e.clientX - r.left) / r.width, 0, 1); sh.fy = clamp((e.clientY - r.top) / r.height, 0, 1); place(); render(); };
+  const setFrom = e => { const r = wrap.getBoundingClientRect(); sh.fx = clamp((e.clientX - r.left) / r.width, 0, 1); sh.fy = clamp((e.clientY - r.top) / r.height, 0, 1); sh.fxSet = true; place(); render(); };
   let down = false; wrap.addEventListener('pointerdown', e => { down = true; try { wrap.setPointerCapture(e.pointerId); } catch (x) { } setFrom(e); });
   wrap.addEventListener('pointermove', e => { if (down) setFrom(e); }); wrap.addEventListener('pointerup', () => { down = false; });
   const close = () => { closeDlg(dlg); document.removeEventListener('keydown', key, true); touch(); };
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
   const dlg = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Set focus point' },
     h('div', { class: 'dlg-box' }, h('strong', { text: 'Where should the camera look?' }), h('span', { class: 'note', text: 'Tap or drag on the photo. The preview behind updates as you go.' }), wrap,
-      h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { sh.fx = .5; sh.fy = .5; place(); render(); } }, 'Centre'), h('button', { class: 'btn primary small', type: 'button', id: 'focusDone', onclick: close }, 'Done'))));
+      h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', onclick: () => { sh.fx = .5; sh.fy = .5; sh.fxSet = true; place(); render(); } }, 'Centre'), h('button', { class: 'btn primary small', type: 'button', id: 'focusDone', onclick: close }, 'Done'))));
   document.body.append(dlg); document.addEventListener('keydown', key, true); setTimeout(() => $('focusDone').focus(), 30);
 }
 
@@ -2332,7 +2404,7 @@ function initFX2() {
   $('capFont').addEventListener('change', e => { S.capFont = e.target.value; render(); });
   $('capShuffle').addEventListener('click', () => { S.mixSeed = (S.mixSeed || 0) + 1; if (S.capFont !== 'mix') { $('capFont').value = 'mix'; S.capFont = 'mix'; } render(); FX.after && FX.after(); toast('Shuffled caption fonts'); });
   $('capColor').addEventListener('change', e => { S.capColor = e.target.value; render(); });
-  $('voiceName').addEventListener('change', e => { S.voiceName = e.target.value; S.shots.forEach(s => { s.audio = null; s.audioBlob = null; s.audioKey = ''; }); renderShots(); touch(); toast('Voice changed. Press Record all voices to redo them.'); });
+  $('voiceName').addEventListener('change', e => { S.voiceName = e.target.value; S.voicePick = 'server:' + e.target.value; syncVoiceUI(); S.shots.forEach(s => { s.audio = null; s.audioBlob = null; s.audioKey = ''; }); renderShots(); touch(); toast('Voice changed. Press Record all voices to redo them.'); });
   /* share */
   let canShare = false; try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'a.mp4', { type: 'video/mp4' })] })); } catch (e) { }
   $('shareBtn').hidden = !canShare; $('aiShare').hidden = !canShare;
@@ -2463,7 +2535,7 @@ async function paintAndAdd() {
   const kind = $('paintKind').value, def = PAINTERS[kind]; if (!def) return;
   const cvs = def[1](Math.floor(Math.random() * 1e6)), blob = await new Promise(res => cvs.toBlob(res, 'image/jpeg', .9));
   if (S.sample) clearSample();
-  const im = await importFile(new File([blob], def[0] + '.jpg', { type: 'image/jpeg' })); im.name = def[0]; S.images.push(im); S.shots.push(newShot(im.id, S.shots.length, kind === 'character' ? { move: 'push' } : {}));
+  const im = await importFile(new File([blob], def[0] + '.jpg', { type: 'image/jpeg' })); im.name = def[0]; S.images.push(im); S.shots.push(newShot(im.id, S.shots.length, kind === 'character' ? { move: 'push' } : {})); eyeAuto();
   S.t = 0; renderShots(); touch(); toast(def[0] + ' painted and added as a shot'); status(`Painted: ${def[0]}. It is also available as a start frame for AI clips.`);
 }
 
@@ -2488,7 +2560,7 @@ function initPro() {
   $('toolEven').addEventListener('click', () => { if (!S.shots.length) return; const avg = Math.round(S.shots.reduce((a, x) => a + x.dur, 0) / S.shots.length * 2) / 2; S.shots.forEach(x => { const need = x.audio ? x.audio.duration / (S.narrSpeed || 1) + .6 : 0; x.dur = clamp(Math.max(avg, need), 1.5, 12); }); upd(); toast(`Every shot is about ${avg} s`); });
   $('toolBeat').addEventListener('click', () => {
     if (!S.shots.length) return; const bpm = (MOODS[S.score] && MOODS[S.score].bpm) || 100, bar = 240 / bpm;
-    S.shots.forEach(x => { const need = x.audio ? x.audio.duration / (S.narrSpeed || 1) + .5 : 0; x.dur = clamp(Math.max(Math.round(x.dur / bar), Math.ceil(need / bar), 1) * bar, 1.5, 14); }); upd(); toast(`Cuts snapped to ${bpm} BPM bars`);
+    S.shots.forEach(x => { const need = x.audio ? x.audio.duration / (S.narrSpeed || 1) + VLEAD + VTAIL : 0; x.dur = clamp(Math.max(Math.round(x.dur / bar), Math.ceil(need / bar), 1) * bar, 1.5, 14); }); upd(); toast(`Cuts snapped to ${bpm} BPM bars`);
   });
   $('toolIntro').addEventListener('click', () => { if (S.sample) clearSample(); S.shots.unshift(newShot(null, 0, { dur: 3, caption: ($('topic').value.trim() || $('idea').value.trim().split(/[.!?\n]/)[0] || 'Title').slice(0, 60), k: .8, palette: Math.floor(Math.random() * PALS.length) })); upd(); });
   $('toolEnd').addEventListener('click', () => { if (S.sample) clearSample(); S.shots.push(newShot(null, S.shots.length, { dur: 2.8, caption: 'Thanks for watching', k: .8, palette: Math.floor(Math.random() * PALS.length) })); upd(); });
@@ -2516,13 +2588,14 @@ function initAuto() {
   $('apGo').addEventListener('click', async () => {
     if (building) return; const topic = $('apTopic').value.trim(); if (!topic) { $('apStatus').textContent = 'Type what the video is about.'; $('apStatus').classList.add('err'); return; }
     $('apStatus').classList.remove('err'); $('topic').value = topic; $('rN').value = $('apN').value;
-    AP = { per: +$('apPer').value, look: $('apLook').checked, hd: $('apHd').checked, exp: $('apExport').checked, topic };
+    AP = { cta: $('apCta').checked, per: +$('apPer').value, look: $('apLook').checked, hd: $('apHd').checked, exp: $('apExport').checked, topic };
     $('apGo').disabled = true;
     try {
       await runResearch();
       if (S.shots.length > 1 && !S.sample) {
-        if (AP.look) { const lk = autoLook(topic); applySettings(Object.assign({}, lk)); S.shots.forEach((x, i) => { if (x.imgId && x.move !== 'float') x.move = ['push', 'panR', 'drift', 'pull', 'dolly', 'panL', 'orbit', 'tiltUp'][i % 8]; }); S.shots.push(newShot(null, S.shots.length, { dur: 2.6, caption: 'Thanks for watching', k: .8, palette: hash32(topic) % PALS.length })); renderShots(); touch(); }
+        if (AP.look) { const lk = autoLook(topic); applySettings(Object.assign({}, lk)); if (S.eye === 'off') S.shots.forEach((x, i) => { if (x.imgId && x.move !== 'float') x.move = ['push', 'panR', 'drift', 'pull', 'dolly', 'panL', 'orbit', 'tiltUp'][i % 8]; }); else eyePlan({ find: true, all: true }); applyFormula(); S.shots.push(newShot(null, S.shots.length, { dur: 2.6, caption: 'Thanks for watching', k: .8, palette: hash32(topic) % PALS.length })); renderShots(); touch(); }
         if (AP.hd) { applySettings({ resSel: '1080', fpsSel: '60' }); }
+        if (AP.cta) { try { await addSubscribeCard(); } catch (e) { } }
         S.t = 0; render();
         $('apStatus').textContent = $('rStatus').textContent + (AP.look ? ' The look, effects and music were chosen for you; change anything in the Look panel.' : '');
         if (AP.exp) { $('apStatus').textContent += ' Recording now...'; await startExport(); }
@@ -2606,7 +2679,7 @@ function openAdjust(sh) {
   box.append(h('label', { class: 'check', for: 'adjFlip' }, flip, ' Flip left to right'));
   const fit = h('select', { id: 'adjFit', 'aria-label': 'Picture fit' }); FIT_OPTS.forEach(([v, t]) => fit.append(h('option', { value: v, text: t }))); fit.value = sh.fit === 'fit' ? 'fit' : 'fill'; fit.addEventListener('change', () => { sh.fit = fit.value; render(); });
   box.append(h('label', { class: 'adj' }, 'Picture fit', fit));
-  const mv = h('select', { id: 'adjMove', 'aria-label': 'Camera move' }); MOVES.forEach(([v, t]) => mv.append(h('option', { value: v, text: t }))); mv.value = sh.move; mv.addEventListener('change', () => { sh.move = mv.value; render(); });
+  const mv = h('select', { id: 'adjMove', 'aria-label': 'Camera move' }); MOVES.forEach(([v, t]) => mv.append(h('option', { value: v, text: t }))); mv.value = sh.move; mv.addEventListener('change', () => { sh.move = mv.value; sh.locked = true; render(); });
   box.append(h('label', { class: 'adj' }, 'Camera move', mv));
   const kk = h('input', { type: 'range', min: .2, max: 1.6, step: .05, value: sh.k, 'aria-label': 'Move strength' }); kk.addEventListener('input', () => { sh.k = +kk.value; render(); });
   box.append(h('label', { class: 'adj' }, 'Move strength', kk));
@@ -2628,16 +2701,21 @@ function openInfo(title, nodes, label) {
 }
 function openHelp() {
   const qa = [['How do I make a video?', 'Type an idea or script, add pictures, then press Auto-arrange. Or open the Auto tab, type a topic and press Make the whole video.'],
+    ['What is the attention recipe?', 'It is a set of habits found in the reference videos you gave me: loud and even sound, no dead air, one to three big words on screen at a time, a change of picture or push-in every two to three seconds, pictures that do not fill the frame shown over a blurred copy, and cuts that keep the eye on the subject. It runs on every video the app builds. Turn it off in the Look panel under Style recipe.'],
+    ['What are stock illustrations?', 'Pictures built into the app: a Subscribe, Like, Comment and Share card, icon sets, arrows, sparkles and blue tech backgrounds. Open Stock illustrations in the Images tab to add one. When a script line has no photo and its words match one of them, the app adds a fitting picture for you. Switch that off in the same panel.'],
+    ['Can I build a video from a web page?', 'Yes. In the Research tab paste a link under Start from a web page. The app reads the text and pictures, fills the script, and lets you pick pictures. Only use words and pictures you have the right to use.'],
+    ['Which voice should I pick?', 'Studio voices sound the most natural and run on your device after a one time download of about 90 MB. They are recorded into your video. Server voices need the server. Device voices are only for preview and cannot be recorded into the video.'],
     ['Why does exporting take as long as the video?', 'The video is recorded live from the preview, so a 30 second video takes about 30 seconds. Keep this screen open while it records.'],
     ['Where is my work saved?', 'On this device, automatically. Use Save project file in the menu to keep a copy or move it to another device.'],
     ['The video looks wrong. What now?', 'Press Check my video under the shots. It finds dark pictures, cropped pictures, short or long shots and fixes them. Edit look in a shot menu changes colour and fit.'],
     ['Can I add subtitles to another site?', 'Yes. Subtitles (.srt) in the shot tools downloads a standard subtitle file.'],
+    ['What is eye trace?', 'Viewers all look at about the same spot at the same time. If the next shot has its subject where the eye already is, the cut feels invisible. Match eye trace plans the camera moves and subject points for that. Energy mode does the opposite on purpose, for a jolt.'],
     ['Does it cost anything?', 'The editor, the painters, research and images are free. AI video clips use your OpenRouter credits only when you press the clip button.']];
   openInfo('Help', [h('div', { class: 'faq' }, ...qa.flatMap(([q, a]) => [h('b', { text: q }), h('p', { text: a })]))]);
 }
 function openPrivacy() {
   const credits = []; (S.sources || []).forEach(s => credits.push(`${s.title} (${s.license || 'see page'})`)); S.images.forEach(i => { if (i.credit) credits.push(`${i.credit.title || i.name} by ${i.credit.author || 'unknown'}, ${i.credit.license || ''}`); });
-  openInfo('Privacy and credits', [h('p', { text: 'Your pictures, shots and voice recordings stay on this device. Only text for research, image searches, voices and AI clips is sent to this app\'s own server, which passes it on to Wikipedia, Wikimedia Commons, Openverse, the voice model and OpenRouter.' }), h('p', { text: 'Photos from the web keep their licences. Credit the authors where the licence asks for it.' }), h('b', { text: 'Credits in this project' }), h('ul', { class: 'credits' }, ...(credits.length ? credits.slice(0, 40).map(c => h('li', { text: c })) : [h('li', { text: 'None yet.' })]))]);
+  openInfo('Privacy and credits', [h('p', { text: 'Your pictures, shots and voice recordings stay on this device. Only text for research, image searches, voices and AI clips is sent to this app\'s own server, which passes it on to Wikipedia, Wikimedia Commons, Openverse, NASA, the Art Institute of Chicago, the Cleveland Museum of Art, the Met, any web page you ask it to read, the voice model and OpenRouter.' }), h('p', { text: 'Photos from the web keep their licences. Credit the authors where the licence asks for it.' }), h('b', { text: 'Credits in this project' }), h('ul', { class: 'credits' }, ...(credits.length ? credits.slice(0, 40).map(c => h('li', { text: c })) : [h('li', { text: 'None yet.' })]))]);
 }
 let INSTALL = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; }); window.addEventListener('appinstalled', () => { INSTALL = null; toast('Installed'); });
 let lastErr = 0; const onErr = () => { const n = Date.now(); if (n - lastErr < 5000) return; lastErr = n; toast('Something went wrong. Your project is saved, so you can keep going.'); };
@@ -2710,7 +2788,7 @@ function renderOverlays() {
 function openOverlay(idx) {
   pause(); Hist.paused = true; S.overlays = S.overlays || []; const isNew = idx == null, o = isNew ? { text: 'Your text', font: 'montserrat', size: 1, pos: 'mc', color: 'invert', start: Math.round(S.t * 10) / 10, dur: 3 } : S.overlays[idx], backup = Object.assign({}, o);
   if (isNew) S.overlays.push(o); const live = () => { S.t = clamp(o.start + .6, 0, Math.max(0, total - .01)); render(); };
-  const field = (lab, el) => h('label', { class: 'adj' }, lab, el), sel = (id, opts, val, fn) => { const s = h('select', { id }); opts.forEach(([v, t]) => s.append(h('option', { value: v, text: t }))); s.value = val; s.addEventListener('change', () => { fn(s.value); live(); }); return s; };
+  const field = (lab, el) => h('label', { class: 'adj' }, lab, el), sel = (id, opts, val, fn) => { const s = h('select', { id }); opts.forEach(([v, t]) => s.append(h('option', { value: v, text: t, style: id === 'ovFont' ? fontCss(v) : '' }))); s.value = val; s.addEventListener('change', () => { fn(s.value); live(); }); return s; };
   const text = h('input', { type: 'text', id: 'ovText', maxlength: 80, value: o.text }); text.addEventListener('input', () => { o.text = text.value; live(); });
   const mk = (id, mn, mx, st, v, fn) => { const r = h('input', { type: 'range', id, min: mn, max: mx, step: st, value: v }); r.addEventListener('input', () => { fn(+r.value); live(); }); return r; };
   const close = () => { Hist.paused = false; closeDlg(dlg); document.removeEventListener('keydown', key, true); renderOverlays(); touch(); }, key = e => { if (e.key === 'Escape') { e.preventDefault(); cancel(); } };
@@ -2729,7 +2807,7 @@ function openOverlay(idx) {
 function setAdj(sh, p) { sh.adj = Object.assign({}, DEF_ADJ, sh.adj || {}, p); }
 function imgLuma(img) { try { capCx.drawImage(img.src, 0, 0, 8, 8); const d = capCx.getImageData(0, 0, 8, 8).data; let s2 = 0; for (let i = 0; i < d.length; i += 4) s2 += (d[i] * .2126 + d[i + 1] * .7152 + d[i + 2] * .0722) / 255; return s2 / 64; } catch (e) { return .5; } }
 function fitToLength(target) {
-  if (!S.shots.length) return; const min = s => s.audio ? s.audio.duration / (S.narrSpeed || 1) + .5 : 1.2;
+  if (!S.shots.length) return; const min = s => s.audio ? s.audio.duration / (S.narrSpeed || 1) + VLEAD + VTAIL : 1.2;
   const ov = Math.max(0, S.shots.reduce((a, s) => a + s.dur, 0) - total), goal = target + ov;
   for (let pass = 0; pass < 6; pass++) { const cur = S.shots.reduce((a, s) => a + s.dur, 0); if (Math.abs(cur - goal) < .25) break; const f = goal / cur; S.shots.forEach(s => { s.dur = clamp(Math.round(s.dur * f * 10) / 10, min(s), 30); }); }
   renderShots(); touch();
@@ -2737,7 +2815,7 @@ function fitToLength(target) {
 function findIssues() {
   const out = [], arF = W / H, mvs = MOVES.map(m => m[0]).filter(m => m !== 'float');
   S.shots.forEach((sh, i) => {
-    const n = i + 1, img = S.images.find(x => x.id === sh.imgId), need = sh.audio ? sh.audio.duration / (S.narrSpeed || 1) + .5 : 0;
+    const n = i + 1, img = S.images.find(x => x.id === sh.imgId), need = sh.audio ? sh.audio.duration / (S.narrSpeed || 1) + VLEAD + VTAIL : 0;
     if (need && sh.dur < need) out.push({ t: `Shot ${n}: the voice is longer than the shot.`, fix: () => { sh.dur = clamp(Math.ceil(need * 2) / 2, 1.5, 30); } });
     else if (!need && sh.dur < 1.5) out.push({ t: `Shot ${n} is very short (${sh.dur.toFixed(1)} s).`, fix: () => { sh.dur = 2.5; } });
     else if (!need && sh.dur > 8) out.push({ t: `Shot ${n} is ${sh.dur.toFixed(1)} s with no voice, so it may drag.`, fix: () => { sh.dur = 6; } });
@@ -2750,6 +2828,8 @@ function findIssues() {
       else if (small && sh.k > .6) out.push({ t: `Shot ${n}: the picture is small and may look soft when zoomed.`, fix: () => { sh.k = .5; } });
     }
   });
+  if ((S.eye || 'smooth') !== 'off' && S.shots[0] && S.shots[0].imgId) { const p0 = subjectPos(S.shots[0], 0); if (Math.hypot((p0[0] - .5) * W, (p0[1] - .46) * H) / Math.hypot(W, H) > .2) out.push({ t: 'Shot 1: the subject starts away from the middle. Viewers look at the centre first, so open there.', fix: () => eyePlan({ only: 0 }) }); }
+  if ((S.eye || 'smooth') === 'smooth') for (let i = 1; i < S.shots.length; i++) { const d = eyeDist(S.shots[i - 1], S.shots[i]); if (d > EYE.ok && S.shots[i].imgId && S.shots[i].move !== 'float') out.push({ t: `Cut ${i} to ${i + 1}: the eye has to jump ${Math.round(d * 100)}% of the frame to find the subject.`, fix: () => eyePlan({ only: i }) }); }
   const used = {}; S.shots.forEach((sh, i) => { if (sh.imgId) (used[sh.imgId] = used[sh.imgId] || []).push(i + 1); });
   Object.values(used).filter(a => a.length > 1).forEach(a => out.push({ t: `Shots ${a.join(' and ')} use the same picture. Swap one for variety.`, fix: null }));
   if (S.shots.length && (!S.score || S.score === 'off') && !S.shots.some(s => s.audio)) out.push({ t: 'The video has no sound at all.', fix: () => applySettings({ score: 'calm' }) });
@@ -2768,7 +2848,7 @@ function openCheck() {
   const all = h('button', { class: 'btn primary small', type: 'button', id: 'fixAll', onclick: () => { for (let r = 0; r < 3; r++) findIssues().forEach(is => { if (is.fix) is.fix(); }); done(); draw(); toast('Fixed what could be fixed'); } }, 'Fix all');
   const close = openInfo('Check my video', [list, h('div', { class: 'row' }, all)], 'Close'); draw();
 }
-function remixMoves() { const pool = MOVES.map(m => m[0]).filter(m => m !== 'float'); let prev = ''; S.shots.forEach(s => { if (s.move === 'float') return; const opts = pool.filter(m => m !== prev); s.move = opts[Math.floor(Math.random() * opts.length)]; prev = s.move; }); renderShots(); touch(); toast('New camera moves'); }
+function remixMoves() { if ((S.eye || 'smooth') !== 'off') { eyePlan({ all: true, random: .2 }); renderShots(); touch(); toast('New camera moves that still follow the eye'); return; } const pool = MOVES.map(m => m[0]).filter(m => m !== 'float'); let prev = ''; S.shots.forEach(s => { if (s.move === 'float') return; const opts = pool.filter(m => m !== prev); s.move = opts[Math.floor(Math.random() * opts.length)]; prev = s.move; }); renderShots(); touch(); toast('New camera moves'); }
 function remixLook() {
   const pick = id => { const o = [...$(id).options].filter(x => !x.disabled).map(x => x.value); return o[Math.floor(Math.random() * o.length)]; };
   S.mixSeed = (S.mixSeed || 0) + 1; applySettings({ grade: pick('grade'), trans: pick('trans'), vfx: Math.random() < .5 ? 'none' : pick('vfx') }); touch(); toast('New look');
@@ -2809,6 +2889,465 @@ function initEss() {
   renderOverlays();
 }
 
+/* ---------- eye trace (Walter Murch's third rule of a good cut) ----------
+   Where the viewer's eye rests at the end of shot A should be where the subject is at the start of shot B.
+   Distances are measured as a share of the frame diagonal. */
+const EYE = { smooth: .12, ok: .27 };
+const EYE_SMOOTH = ['push', 'pull', 'panR', 'panL', 'tiltUp', 'tiltDown', 'orbit', 'drift', 'dolly', 'handheld', 'still'];
+const EYE_ENERGY = EYE_SMOOTH.concat(['crash', 'shake']);
+/* where the subject (the focus point) sits on screen, 0..1, at progress p of a shot */
+function subjectPos(sh, p) {
+  const img = S.images.find(x => x.id === sh.imgId); let X = .5, Y = .5;
+  if (img) {
+    const fcx = sh.fx == null ? .5 : sh.fx, fcy = sh.fy == null ? .5 : sh.fy;
+    if (sh.move === 'float') {
+      const e = easeIO(p), sc = Math.min(W * .84 / img.w, H * .7 / img.h) * (1 + .06 * sh.k * e);
+      X = .5 + ((e - .5) * W * .05 * sh.k + (fcx - .5) * img.w * sc) / W; Y = .5 + (-(e - .5) * H * .03 * sh.k + (fcy - .5) * img.h * sc) / H;
+    } else {
+      const fit = sh.fit === 'fit', s0 = fit ? Math.min(W / img.w, H / img.h) : Math.max(W / img.w, H / img.h), m = moveParams(sh.move, p, p * sh.dur, sh.k);
+      const z = m.z * punchZ(sh, p * sh.dur) * (1 + Math.abs(m.rot) * Math.max(W / H, H / W) * 1.3), sx = Math.max(0, (img.w * s0 * z - W) / 2), sy = Math.max(0, (img.h * s0 * z - H) / 2);
+      const tx = clamp(m.px * sx - (fcx - .5) * 1.8 * sx, -sx, sx), ty = clamp(m.py * sy - (fcy - .5) * 1.8 * sy, -sy, sy);
+      X = .5 + (tx + (fcx - .5) * img.w * s0 * z) / W; Y = .5 + (ty + (fcy - .5) * img.h * s0 * z) / H;
+    }
+  }
+  if (sh.adj && sh.adj.flip) X = 1 - X;
+  return [clamp(X, -.25, 1.25), clamp(Y, -.25, 1.25)];
+}
+function eyeDist(a, b) { const pa = subjectPos(a, 1), pb = subjectPos(b, 0); return Math.hypot((pa[0] - pb[0]) * W, (pa[1] - pb[1]) * H) / Math.hypot(W, H); }
+function eyeGrade(d) { return d <= EYE.smooth ? 'smooth' : d <= EYE.ok ? 'ok' : 'jump'; }
+const EYE_TXT = { smooth: 'Smooth cut', ok: 'Fine cut', jump: 'Eye jump' };
+/* a quick guess at the subject of a picture: colour pop, contrast and the middle of the frame */
+const salCv = document.createElement('canvas'), salCx = salCv.getContext('2d', { willReadFrequently: true });
+function findSubject(sh, force) {
+  if (sh.fxSet && !force) return false; const img = S.images.find(x => x.id === sh.imgId); if (!img) return false;
+  const w = 40, hh = clamp(Math.round(40 * img.h / img.w), 16, 80); salCv.width = w; salCv.height = hh;
+  let d; try { salCx.drawImage(img.src, 0, 0, w, hh); d = salCx.getImageData(0, 0, w, hh).data; } catch (e) { return false; }
+  const n = w * hh, lum = new Float32Array(n); let mr = 0, mg = 0, mb = 0;
+  for (let i = 0; i < n; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; mr += r; mg += g; mb += b; lum[i] = r * .2126 + g * .7152 + b * .0722; }
+  mr /= n; mg /= n; mb /= n; const sal = new Float32Array(n); let mx = 0;
+  for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, c = Math.hypot(d[i * 4] - mr, d[i * 4 + 1] - mg, d[i * 4 + 2] - mb);
+    const nb = (lum[y > 0 ? i - w : i] + lum[y < hh - 1 ? i + w : i] + lum[x > 0 ? i - 1 : i] + lum[x < w - 1 ? i + 1 : i]) / 4, ct = Math.abs(lum[i] - nb) * 2.2;
+    const rx = (x / (w - 1) - .5) * 2, ry = (y / (hh - 1) - .5) * 2, centre = .55 + .45 * Math.exp(-(rx * rx + ry * ry) / .55);
+    sal[i] = (c + ct) * centre; if (sal[i] > mx) mx = sal[i];
+  }
+  if (mx < 6) { sh.fx = .5; sh.fy = .5; return true; }
+  let sw = 0, sxx = 0, syy = 0; for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const v = sal[y * w + x]; if (v > mx * .6) { const wgt = v - mx * .6; sw += wgt; sxx += wgt * x / (w - 1); syy += wgt * y / (hh - 1); } }
+  const cx = sw ? sxx / sw : .5, cy = sw ? syy / sw : .5; sh.fx = Math.round(clamp(cx * .8 + .1, .25, .75) * 100) / 100; sh.fy = Math.round(clamp(cy * .8 + .1, .25, .75) * 100) / 100; return true;
+}
+/* choose camera moves so each cut lands where the eye already is (or, in Energy mode, jumps on purpose) */
+function eyePlan(o = {}) {
+  const mode = o.mode || S.eye || 'smooth'; if (mode === 'off' || !S.shots.length) return 0;
+  if (o.find) S.shots.forEach(s => findSubject(s));
+  const pool = mode === 'energy' ? EYE_ENERGY : EYE_SMOOTH, diag = Math.hypot(W, H), used = {}; let changed = 0;
+  S.shots.forEach((s, i) => {
+    if (!s.imgId || s.move === 'float') return; if (o.only != null && o.only !== i) return; if (s.locked && !o.all && o.only !== i) return;
+    const prev = S.shots[i - 1], prev2 = S.shots[i - 2]; let best = null, bestSc = Infinity;
+    pool.forEach(mv => {
+      const t = Object.assign({}, s, { move: mv }); let sc;
+      if (!prev) { const p0 = subjectPos(t, 0); sc = Math.hypot((p0[0] - .5) * W, (p0[1] - .46) * H) / diag; }
+      else { const d = eyeDist(prev, t); sc = mode === 'energy' ? .5 - d : d; }
+      if (prev && prev.move === mv) sc += .14; if (prev2 && prev2.move === mv) sc += .06; sc += (used[mv] || 0) * .04; if (mv === 'handheld' || mv === 'still') sc += .015;
+      if (o.random) sc += Math.random() * (o.random === true ? .1 : o.random);
+      if (sc < bestSc) { bestSc = sc; best = mv; }
+    });
+    if (best && best !== s.move) { s.move = best; changed++; } used[s.move] = (used[s.move] || 0) + 1;
+    if (o.all || o.only === i) s.locked = false;
+  });
+  return changed;
+}
+function eyeAuto() { if ((S.eye || 'smooth') === 'off') return; eyePlan({ find: true }); }
+function eyeStats() {
+  const c = { smooth: 0, ok: 0, jump: 0 }; for (let i = 1; i < S.shots.length; i++) c[eyeGrade(eyeDist(S.shots[i - 1], S.shots[i]))]++; return c;
+}
+function eyeBadges() {
+  S.shots.forEach((sh, i) => {
+    const c = cardEls[sh.id], th = c && c.querySelector('.thumb'); if (!th) return; let b = th.querySelector('.eyeb');
+    if (i === 0 || (S.eye || 'smooth') === 'off') { if (b) b.remove(); return; }
+    const g = eyeGrade(eyeDist(S.shots[i - 1], sh)), d = eyeDist(S.shots[i - 1], sh);
+    if (!b) { b = document.createElement('span'); b.className = 'eyeb'; th.append(b); }
+    const cls = 'eyeb ' + g; if (b.className !== cls) b.className = cls;
+    const txt = g === 'jump' && S.eye === 'energy' ? 'Jump on purpose' : EYE_TXT[g]; if (b.textContent !== txt) b.textContent = txt;
+    b.title = `The eye has to travel ${Math.round(d * 100)}% of the frame to reach this shot.`;
+  });
+}
+function drawEyeGuide(t, act) {
+  const it = act[0]; if (!it) return; const sh = it.sh, p = clamp((t - it.start) / sh.dur, 0, 1), cur = subjectPos(sh, p), nx = S.shots[S.shots.indexOf(sh) + 1], r = Math.min(W, H) * .045;
+  ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.lineWidth = Math.max(2, W * .004); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6;
+  const ring = (pt, col, dash) => { ctx.strokeStyle = col; ctx.setLineDash(dash ? [r * .4, r * .3] : []); ctx.beginPath(); ctx.arc(pt[0] * W, pt[1] * H, r, 0, 7); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(pt[0] * W - r * 1.5, pt[1] * H); ctx.lineTo(pt[0] * W + r * 1.5, pt[1] * H); ctx.moveTo(pt[0] * W, pt[1] * H - r * 1.5); ctx.lineTo(pt[0] * W, pt[1] * H + r * 1.5); ctx.stroke(); };
+  ring(cur, '#ffffff', false);
+  if (nx) {
+    const nxt = subjectPos(nx, 0), end = subjectPos(sh, 1), d = eyeDist(sh, nx), g = eyeGrade(d), col = g === 'smooth' ? '#5fe0a0' : g === 'ok' ? '#ffd166' : '#ff6b8a';
+    ctx.strokeStyle = col; ctx.setLineDash([r * .5, r * .35]); ctx.beginPath(); ctx.moveTo(end[0] * W, end[1] * H); ctx.lineTo(nxt[0] * W, nxt[1] * H); ctx.stroke(); ctx.setLineDash([]); ring(nxt, col, true);
+    ctx.shadowBlur = 0; ctx.fillStyle = col; ctx.font = `600 ${Math.round(Math.min(W, H) * .032)}px "IBM Plex Mono", ui-monospace, monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(`next cut: ${EYE_TXT[g].toLowerCase()} (${Math.round(d * 100)}%)`, W * .04, H * .13);
+  }
+  ctx.restore();
+}
+function matchEyeTrace() {
+  if (!S.shots.some(s => s.imgId)) { toast('Add some pictures first'); return; }
+  const was = S.eye; if (!was || was === 'off') { S.eye = 'smooth'; $('eyeMode').value = 'smooth'; }
+  const ch = eyePlan({ all: true, find: true }); renderShots(); touch(); const c = eyeStats();
+  toast(S.eye === 'energy' ? `Cuts now jump on purpose (${c.jump} of ${S.shots.length - 1})` : ch ? `Matched the eye trace. ${c.smooth + c.ok} of ${Math.max(0, S.shots.length - 1)} cuts are smooth` : 'Cuts already follow the eye');
+}
+function initEye() {
+  S.eye = $('eyeMode').value; S.showEye = false; S.formula = $('formula').value; S.pointers = $('pointers').checked;
+  $('formula').addEventListener('change', e => { S.formula = e.target.value; if (applying) { render(); return; } if (S.formula === 'off') { toast('Style recipe is off'); render(); return; } applyFormula(); renderShots(); touch(); toast('Attention recipe applied'); });
+  $('pointers').addEventListener('change', e => { S.pointers = e.target.checked; render(); });
+  $('eyeMode').addEventListener('change', e => {
+    S.eye = e.target.value; if (applying) { eyeBadges(); return; }
+    if (S.eye === 'off') { renderShots(); touch(); toast('Eye trace is off'); return; }
+    const n = eyePlan({ find: true }); renderShots(); touch(); toast(S.eye === 'energy' ? 'Energy mode: cuts jump on purpose' : n ? 'Cuts re-planned to follow the eye' : 'Cuts already follow the eye');
+  });
+  $('toolEye').addEventListener('click', matchEyeTrace);
+  $('eyeShow').addEventListener('change', e => { S.showEye = e.target.checked; render(); });
+}
+
+/* ---------- font picker: every name is drawn in its own font, weight and case ---------- */
+function fontCss(key) { const f = CAP_FONTS[key]; return f ? `font-weight:${f[0]};font-family:${f[1]};${f[2] ? 'text-transform:uppercase;' : ''}` : ''; }
+function initFontPicker() {
+  const sel = $('capFont'), btn = $('capFontBtn'), list = $('capFontList'), nameEl = $('capFontName'); let open = false;
+  const items = [...sel.options].map(o => ({ v: o.value, t: o.textContent }));
+  items.forEach(it => {
+    const b = h('button', { type: 'button', class: 'fopt', role: 'option', 'data-v': it.v, 'aria-selected': 'false' });
+    if (it.v === 'mix') { b.append(h('span', { class: 'fname', text: 'Mix of 3' }), h('span', { class: 'fsub', text: 'Picks three fonts for each video' })); }
+    else { b.append(h('span', { class: 'fname', style: fontCss(it.v), text: it.t }), h('span', { class: 'fsub', style: fontCss(it.v), text: 'Your words here' })); }
+    b.addEventListener('click', () => { sel.value = it.v; sel.dispatchEvent(new Event('change', { bubbles: true })); setOpen(false); btn.focus(); });
+    list.append(b);
+  });
+  function paint() {
+    const v = sel.value, it = items.find(x => x.v === v) || items[0]; nameEl.textContent = it.v === 'mix' ? 'Mix of 3 (auto)' : it.t; nameEl.style.cssText = it.v === 'mix' ? '' : fontCss(it.v);
+    [...list.children].forEach(c => { const on = c.dataset.v === v; c.classList.toggle('on', on); c.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  }
+  function setOpen(o) {
+    open = o; btn.setAttribute('aria-expanded', o ? 'true' : 'false'); list.hidden = false;
+    if (RM.matches) { list.classList.toggle('open', o); list.hidden = !o; }
+    else { list.classList.toggle('open', o); if (!o) setTimeout(() => { if (!open) list.hidden = true; }, 320); }
+    if (o) { const cur = list.querySelector('.on'); if (cur) setTimeout(() => cur.scrollIntoView({ block: 'nearest' }), 30); }
+  }
+  list.hidden = true;
+  btn.addEventListener('click', () => setOpen(!open));
+  sel.addEventListener('change', paint);
+  document.addEventListener('keydown', e => { if (!open) return; if (e.key === 'Escape') { setOpen(false); btn.focus(); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const k = items.findIndex(x => x.v === sel.value), n = clamp(k + (e.key === 'ArrowDown' ? 1 : -1), 0, items.length - 1); sel.value = items[n].v; sel.dispatchEvent(new Event('change', { bubbles: true })); list.querySelector('.on')?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { setOpen(false); } });
+  document.addEventListener('pointerdown', e => { if (open && !e.target.closest('#capFontWrap')) setOpen(false); }, true);
+  paint();
+}
+
+/* ---------- voices: studio (free, on this device), server, and this device's own ---------- */
+const SAMPLE_LINE = 'Hello there, this is my voice.', VLEAD = .15, VTAIL = .3;
+const STUDIO_VOICES = [['af_heart', 'Heart', 'Warm and natural. US woman'], ['af_bella', 'Bella', 'Bright and friendly. US woman'], ['af_nicole', 'Nicole', 'Soft and calm. US woman'], ['af_sarah', 'Sarah', 'Clear and even. US woman'], ['af_sky', 'Sky', 'Light and young. US woman'],
+  ['am_michael', 'Michael', 'Steady and confident. US man'], ['am_adam', 'Adam', 'Deep and plain. US man'], ['am_fenrir', 'Fenrir', 'Strong and punchy. US man'], ['am_puck', 'Puck', 'Playful and quick. US man'],
+  ['bf_emma', 'Emma', 'Polished. British woman'], ['bf_isabella', 'Isabella', 'Smooth. British woman'], ['bm_george', 'George', 'Authoritative. British man'], ['bm_lewis', 'Lewis', 'Calm storyteller. British man']];
+const Studio = { tts: null, loading: null, ok: typeof WebAssembly === 'object', pct: 0 };
+const STUDIO_URLS = ['https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js', 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.0/dist/kokoro.web.js'];
+function studioLoad(onPct) {
+  if (Studio.tts) return Promise.resolve(Studio.tts);
+  if (Studio.loading) { Studio.cb = onPct || Studio.cb; return Studio.loading; }
+  Studio.cb = onPct;
+  Studio.loading = (async () => {
+    if (!Studio.ok) throw { message: 'This browser cannot run studio voices. Pick a server or device voice.' };
+    let mod = null; for (const u of STUDIO_URLS) { try { mod = await import(u); if (mod && mod.KokoroTTS) break; mod = null; } catch (e) { mod = null; } }
+    if (!mod) throw { message: 'The studio voice engine could not be downloaded. Check your connection and try again.' };
+    const files = {}; const cb = p => { if (!p || p.status !== 'progress' || !p.total) return; files[p.file] = [p.loaded, p.total]; let l = 0, t = 0; Object.values(files).forEach(x => { l += x[0]; t += x[1]; }); Studio.pct = t ? l / t : 0; if (Studio.cb) Studio.cb(Studio.pct); };
+    try { Studio.tts = await mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'wasm', progress_callback: cb }); }
+    catch (e) { throw { message: 'The studio voice could not start. It needs internet the first time (about 90 MB). Try again, or pick another voice.' }; }
+    return Studio.tts;
+  })().catch(e => { Studio.loading = null; throw e; });
+  return Studio.loading;
+}
+/* tidy text before it is spoken: no citation marks, no web addresses, symbols said out loud */
+function prepSpeech(t) {
+  return String(t || '').replace(/\[[^\]]{0,12}\]/g, ' ').replace(/https?:\/\/\S+/g, ' ').replace(/\s*\([^)]{0,40}\)/g, m => /\d{3,4}|born|died/i.test(m) ? ' ' : m)
+    .replace(/&/g, ' and ').replace(/(\d)\s?%/g, '$1 percent').replace(/\+/g, ' plus ').replace(/(\d)\s?°\s?C\b/g, '$1 degrees Celsius').replace(/(\d)\s?km\/h/gi, '$1 kilometres per hour')
+    .replace(/\bvs\.?\s/gi, 'versus ').replace(/\be\.g\.\s?/gi, 'for example ').replace(/\bi\.e\.\s?/gi, 'that is ').replace(/[*_#~^|]/g, ' ').replace(/\s+/g, ' ').trim().replace(/([^.!?…])$/, '$1.');
+}
+function speechChunks(t, max = 230) {
+  const sents = t.match(/[^.!?…]+[.!?…]*/g) || [t], out = []; let cur = '';
+  sents.forEach(s => { s = s.trim(); if (!s) return; if ((cur + ' ' + s).trim().length > max && cur) { out.push(cur); cur = s; } else cur = (cur + ' ' + s).trim(); }); if (cur) out.push(cur);
+  return out.flatMap(c => { if (c.length <= max * 1.4) return [c]; const parts = c.split(/(?<=,|;|:)\s+/), r = []; let q = ''; parts.forEach(p => { if ((q + ' ' + p).trim().length > max && q) { r.push(q); q = p; } else q = (q + ' ' + p).trim(); }); if (q) r.push(q); return r; });
+}
+async function studioPcm(text, voice, onPct) {
+  const tts = await studioLoad(onPct), parts = speechChunks(prepSpeech(text)), outs = []; let sr = 24000;
+  for (const p of parts) { const a = await tts.generate(p, { voice }); outs.push(a.audio); sr = a.sampling_rate || sr; }
+  const gap = Math.round(sr * .1), n = outs.reduce((s, x) => s + x.length, 0) + gap * Math.max(0, outs.length - 1), pcm = new Float32Array(n); let o = 0;
+  outs.forEach((x, i) => { pcm.set(x, o); o += x.length + (i < outs.length - 1 ? gap : 0); }); return { pcm, sr };
+}
+function pcmToBuffer(pcm, sr) { const ab = audio().createBuffer(1, pcm.length, sr); ab.copyToChannel(pcm, 0); return ab; }
+function wavBlob(pcm, sr) {
+  const n = pcm.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, clamp(pcm[i], -1, 1) * 32767, true); return new Blob([b], { type: 'audio/wav' });
+}
+/* cut silence from the start and end of a spoken clip so there is no dead air between lines */
+function trimBuf(buf) {
+  const sr = buf.sampleRate, th = .012, len = buf.length; let a = len, b = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); let i = 0; while (i < len && Math.abs(d[i]) < th) i++; let j = len - 1; while (j > i && Math.abs(d[j]) < th) j--; if (i < a) a = i; if (j > b) b = j; }
+  if (a >= b) return buf; const s = Math.max(0, a - Math.round(.03 * sr)), e = Math.min(len, b + Math.round(.12 * sr)); if (len - (e - s) < sr * .06) return buf;
+  const out = audio().createBuffer(buf.numberOfChannels, e - s, sr); for (let c = 0; c < buf.numberOfChannels; c++) out.copyToChannel(buf.getChannelData(c).subarray(s, e), c); return out;
+}
+async function decodeVoice(raw) { return trimBuf(await audio().decodeAudioData(raw)); }
+
+/* which voice is picked, and how it is recorded */
+function pickEngine() { const p = S.voicePick || ''; return p.startsWith('studio:') ? 'studio' : p.startsWith('device:') ? 'device' : p.startsWith('server:') ? 'server' : (Web.serverTts ? 'server' : null); }
+function pickId() { const p = S.voicePick || ''; const i = p.indexOf(':'); return i < 0 ? '' : p.slice(i + 1); }
+function canVoice() { const e = pickEngine(); return e === 'studio' || e === 'server'; }
+function pickLabel(p) {
+  p = p || S.voicePick || ''; const i = p.indexOf(':'), eng = i < 0 ? '' : p.slice(0, i), id = i < 0 ? '' : p.slice(i + 1);
+  if (eng === 'studio') { const v = STUDIO_VOICES.find(x => x[0] === id); return v ? v[1] + ' (studio)' : id; }
+  if (eng === 'device') { const v = deviceVoices().find(x => x.voiceURI === id); return v ? v.name : 'Device voice'; }
+  if (eng === 'server') return id ? id.charAt(0).toUpperCase() + id.slice(1) + ' (server)' : 'Server voice';
+  return Web.serverTts ? 'Server voice' : 'Choose a voice';
+}
+function deviceVoices() {
+  let vs = []; try { vs = window.speechSynthesis ? speechSynthesis.getVoices() : []; } catch (e) { }
+  const score = v => (/^en/i.test(v.lang) ? 100 : 0) + (/natural|neural|online|premium|enhanced|siri/i.test(v.name) ? 30 : 0) + (/google/i.test(v.name) ? 20 : 0) + (v.localService ? 0 : 5);
+  return vs.slice().sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+}
+function syncVoiceUI() {
+  const e = pickEngine(); S.voice = S.voice === 'off' && !S.voicePick ? 'off' : (e === 'device' ? 'browser' : (e ? 'server' : S.voice));
+  if ($('voice')) { $('voice').value = S.voice; const o = $('voice').querySelector('option[value="server"]'); if (o) o.disabled = !canVoice(); }
+  document.querySelectorAll('.voicepick-name').forEach(el => { el.textContent = pickLabel(); });
+  if ($('voiceAll')) $('voiceAll').hidden = !canVoice();
+  if ($('voiceNameWrap')) $('voiceNameWrap').hidden = true;
+}
+let prevCtl = null; const prevCache = new Map();
+function stopPreview() { if (prevCtl) { try { prevCtl.stop(); } catch (e) { } prevCtl = null; } try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
+async function previewVoice(pick, onState) {
+  stopPreview(); const i = pick.indexOf(':'), eng = pick.slice(0, i), id = pick.slice(i + 1), tok = {}; prevCtl = { stop() { tok.dead = true; if (tok.src) try { tok.src.stop(); } catch (e) { } if (tok.u) try { speechSynthesis.cancel(); } catch (e) { } } };
+  const my = prevCtl;
+  if (eng === 'device') {
+    if (!window.speechSynthesis) throw { message: 'This browser has no built-in voices.' };
+    const u = new SpeechSynthesisUtterance(SAMPLE_LINE); const v = deviceVoices().find(x => x.voiceURI === id); if (v) { u.voice = v; u.lang = v.lang; } u.rate = S.narrSpeed || 1; tok.u = u; onState && onState('playing'); u.onend = u.onerror = () => { if (prevCtl === my) prevCtl = null; onState && onState('idle'); }; speechSynthesis.speak(u); return;
+  }
+  let buf = prevCache.get(pick);
+  if (!buf) {
+    onState && onState('loading', 0);
+    if (eng === 'studio') { const { pcm, sr } = await studioPcm(SAMPLE_LINE, id, p => onState && onState('loading', p)); buf = trimBuf(pcmToBuffer(pcm, sr)); }
+    else {
+      const code = needCode(); const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-access-code': code }, body: JSON.stringify({ text: SAMPLE_LINE, voice: id || undefined }) });
+      if (!r.ok) { let m = ''; try { m = (await r.json()).error; } catch (e) { } throw { message: r.status === 401 ? 'Wrong access code.' : (m || 'The server voice did not answer.') }; }
+      buf = await decodeVoice((await r.arrayBuffer()).slice(0));
+    }
+    prevCache.set(pick, buf);
+  }
+  if (tok.dead || prevCtl !== my) { onState && onState('idle'); return; }
+  const ac = audio(); if (ac.state === 'suspended') await ac.resume(); const g = ac.createGain(); g.gain.value = Math.min(1.2, S.narrVol || 1); g.connect(ac.destination);
+  const s = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = S.narrSpeed || 1; s.connect(g); tok.src = s; onState && onState('playing');
+  s.onended = () => { if (prevCtl === my) prevCtl = null; onState && onState('idle'); }; s.start();
+}
+function setVoicePick(pick, quiet) {
+  const was = S.voicePick || ''; S.voicePick = pick; const i = pick.indexOf(':'), eng = pick.slice(0, i), id = pick.slice(i + 1);
+  if (eng === 'server') { S.voiceName = id; const vn = $('voiceName'); if (vn && [...vn.options].some(o => o.value === id)) vn.value = id; }
+  S.voice = eng === 'device' ? 'browser' : 'server'; syncVoiceUI();
+  if (was !== pick && S.shots.some(s => s.audio)) { S.shots.forEach(s => { s.audio = null; s.audioBlob = null; s.audioKey = ''; }); renderShots(); touch(); if (!quiet) toast('Voice changed. Record the voices again to hear it in your video'); }
+  else if (was !== pick) touch();
+}
+function openVoices() {
+  pause(); stopPreview(); const rows = new Map(); let note;
+  const state = (pick, st, p) => { const r = rows.get(pick); if (!r) return; r.classList.toggle('busy', st === 'loading'); r.classList.toggle('play', st === 'playing'); r.querySelector('.vstate').textContent = st === 'loading' ? (p ? `Getting ready ${Math.round(p * 100)}%` : 'Getting ready...') : st === 'playing' ? 'Playing' : ''; };
+  const row = (pick, name, desc, tag) => {
+    const b = h('button', { type: 'button', class: 'vrow', 'data-pick': pick, role: 'option' }, h('span', { class: 'vname', text: name }), h('span', { class: 'vdesc', text: desc }), h('span', { class: 'vtag', text: tag }), h('span', { class: 'vstate', 'aria-live': 'polite' }));
+    b.addEventListener('click', async () => {
+      setVoicePick(pick); mark(); note.textContent = pick.startsWith('device:') ? 'This voice is for listening while you preview. It cannot be recorded into the exported video. Studio voices can.' : '';
+      try { await previewVoice(pick, (st, p) => state(pick, st, p)); } catch (e) { state(pick, 'idle'); note.textContent = e.message || 'That voice could not play.'; note.classList.add('err'); return; } note.classList.remove('err');
+    });
+    rows.set(pick, b); return b;
+  };
+  const mark = () => rows.forEach((r, k) => { r.classList.toggle('on', k === (S.voicePick || '')); r.setAttribute('aria-selected', k === (S.voicePick || '') ? 'true' : 'false'); });
+  const secs = []; const sec = (t, sub, kids) => { secs.push(h('div', { class: 'vsec' }, h('div', { class: 'vsec-h' }, h('strong', { text: t }), h('span', { text: sub })), h('div', { class: 'vlist', role: 'listbox' }, ...kids))); };
+  sec('Studio voices', 'Free. Runs on your device. About 90 MB the first time.', STUDIO_VOICES.map(v => row('studio:' + v[0], v[1], v[2], 'Studio')));
+  if (Web.serverTts && Web.serverVoices.length) sec('Server voices', 'Made by the app server.', Web.serverVoices.map(v => row('server:' + v, v.charAt(0).toUpperCase() + v.slice(1), 'Recorded in your video', 'Server')));
+  const devHolder = h('div', { class: 'vlist', role: 'listbox' }), devSec = h('div', { class: 'vsec' }, h('div', { class: 'vsec-h' }, h('strong', { text: 'This device' }), h('span', { text: 'Built into your phone or computer. Heard in the preview, not recorded into the video.' })), devHolder); secs.push(devSec);
+  const fillDev = () => { devHolder.textContent = ''; const vs = deviceVoices().slice(0, 40); if (!vs.length) { devHolder.append(h('div', { class: 'note', text: 'No device voices found.' })); return; } vs.forEach(v => devHolder.append(row('device:' + v.voiceURI, v.name.replace(/^(Microsoft|Google)\s+/, '$1 '), v.lang, 'Device'))); mark(); };
+  note = h('div', { class: 'note vnote', 'aria-live': 'polite' }); const hasLines = S.shots.some(s => (s.say || '').trim());
+  const rec = h('button', { class: 'btn primary', type: 'button', id: 'voRec', hidden: !hasLines || !canVoice() }, 'Record the voiceover now');
+  const close = () => { stopPreview(); closeDlg(dlg); document.removeEventListener('keydown', key, true); window.removeEventListener('voiceschanged', fillDev); try { speechSynthesis.removeEventListener('voiceschanged', fillDev); } catch (e) { } },
+    key = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  rec.addEventListener('click', () => { close(); voiceAll(false); });
+  const dlg = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Choose a voice' }, h('div', { class: 'dlg-box wide voicebox' }, h('strong', { text: 'Choose a voice' }), h('p', { class: 'note', text: 'Tap a voice to hear it say a line.' }), h('div', { class: 'vscroll' }, ...secs), note, h('div', { class: 'row' }, rec, h('button', { class: 'btn', type: 'button', id: 'voDone' }, 'Done'))));
+  dlg.querySelector('#voDone').addEventListener('click', close); dlg.addEventListener('pointerdown', e => { if (e.target === dlg) close(); });
+  document.body.append(dlg); document.addEventListener('keydown', key, true); try { speechSynthesis.addEventListener('voiceschanged', fillDev); } catch (e) { } fillDev(); mark(); setTimeout(() => dlg.querySelector('.vrow.on')?.scrollIntoView({ block: 'center' }), 60);
+  return close;
+}
+function initVoices() {
+  Web.serverVoices = Web.serverVoices || []; syncVoiceUI();
+  document.querySelectorAll('.voicepick').forEach(b => b.addEventListener('click', openVoices));
+}
+
+/* ---------- the attention recipe, taken from six reference videos ----------
+   loud and even sound (about -14 LUFS, no dead air) | 1 to 3 big words at a time in the lower middle | a change every 2 to 3 seconds
+   (cut, push-in or move) | pictures that do not fill the frame shown whole over a blurred copy | cuts that follow the eye */
+const FORMULA = { shotMax: 3.6, hook: 2.4, punchEvery: 2.6, cropFit: .4 };
+const formulaOn = () => S.formula !== 'off';
+/* a quick push-in every couple of seconds inside long shots, like a cut to a tighter frame */
+function punchZ(sh, lt) {
+  if (!formulaOn() || sh.dur < FORMULA.shotMax - .1 || sh.move === 'float') return 1;
+  const n = Math.floor(lt / FORMULA.punchEvery); if (n < 1) return 1; const ph = lt - n * FORMULA.punchEvery, to = n % 2 ? 1.14 : 1, from = n % 2 ? 1 : 1.14, k = clamp(ph / .14, 0, 1), e = 1 - Math.pow(1 - k, 3);
+  return from + (to - from) * e;
+}
+function cropShare(img) { const cover = Math.max(W / img.w, H / img.h), contain = Math.min(W / img.w, H / img.h); return 1 - contain / cover; }
+/* split words into short on-screen chunks: 1 to 3 words, cut at punctuation, long words stand alone */
+function chunkWords(all) {
+  const out = []; let i = 0;
+  while (i < all.length) {
+    const w = all[i], stop = /[.,!?;:]$/.test(w); let j = i;
+    if (!stop && w.length < 9 && i + 1 < all.length) { j = i + 1; if (!/[.,!?;:]$/.test(all[j]) && all[j].length <= 3 && w.length <= 3 && i + 2 < all.length && all[i + 2].length < 9) j = i + 2; }
+    out.push([i, j]); i = j + 1;
+  }
+  return out;
+}
+function drawPointer(t, act) {
+  const it = act[0]; if (!it || !S.pointers) return; const sh = it.sh, img = S.images.find(x => x.id === sh.imgId); if (!img || sh.pointer === false) return;
+  const lt = t - it.start, a = Math.min(smooth((lt - .15) / .2), 1 - smooth((lt - 1.9) / .3)); if (a <= .01) return;
+  const p = clamp(lt / sh.dur, 0, 1), [X, Y] = subjectPos(sh, p), L = Math.min(W, H) * .17, wd = L * .34, bob = Math.sin(lt * 10) * L * .06, ang = Math.PI * .25;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(X * W - Math.cos(ang) * bob, Y * H - Math.sin(ang) * bob); ctx.rotate(ang);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-L * .42, -wd * .95); ctx.lineTo(-L * .42, -wd * .38); ctx.lineTo(-L, -wd * .38); ctx.lineTo(-L, wd * .38); ctx.lineTo(-L * .42, wd * .38); ctx.lineTo(-L * .42, wd * .95); ctx.closePath();
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = L * .12; ctx.fillStyle = '#ff2d3d'; ctx.fill(); ctx.shadowColor = 'transparent'; ctx.lineWidth = Math.max(2, L * .04); ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+}
+/* run after a video is built: caption look, pacing, picture fit, hook, then the eye-trace plan */
+function applyFormula() {
+  if (formulaOn()) {
+    if (S.capStyle === 'lower') { S.capStyle = 'words'; $('capStyle').value = 'words'; }
+    if (!S.capPos || S.capPos === 'bottom') { S.capPos = 'low'; $('capPos').value = 'low'; }
+    if (S.transLen > .25) { S.transLen = .2; $('transLen').value = .2; $('transLen').dispatchEvent(new Event('input', { bubbles: true })); }
+    S.shots.forEach((sh, i) => {
+      if (sh.audio) return; if (sh.locked) return;
+      sh.dur = Math.round(clamp(sh.dur, 1.2, FORMULA.shotMax) * 10) / 10; if (i === 0) sh.dur = Math.min(sh.dur, FORMULA.hook);
+    });
+    S.shots.forEach(sh => { const img = S.images.find(x => x.id === sh.imgId); if (img && !sh.locked && sh.fit !== 'fit' && cropShare(img) > FORMULA.cropFit) sh.fit = 'fit'; });
+  }
+  eyeAuto();
+}
+/* one shared sound bus: gentle compression, make-up gain and a limiter, so music and voice come out loud and even */
+const BUS_MAKEUP = 1.25;
+function makeBus(recDest) {
+  const ac = audio(), input = ac.createGain(), mon = ac.createGain(), out = ac.createGain(); mon.gain.value = S.exporting ? 0 : 1; out.gain.value = 1;
+  if (formulaOn()) {
+    const comp = ac.createDynamicsCompressor(), lim = ac.createDynamicsCompressor(), mk = ac.createGain();
+    comp.threshold.value = -24; comp.knee.value = 16; comp.ratio.value = 3.4; comp.attack.value = .006; comp.release.value = .22; mk.gain.value = BUS_MAKEUP;
+    lim.threshold.value = -2.5; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .07;
+    input.connect(comp); comp.connect(mk); mk.connect(lim); lim.connect(out);
+  } else input.connect(out);
+  out.connect(mon); mon.connect(ac.destination); if (recDest) out.connect(recDest);
+  return { input, nodes: [input, mon, out] };
+}
+function voiceGain(buf) {
+  if (buf._vg) return buf._vg; const d = buf.getChannelData(0); let s = 0, n = 0; for (let i = 0; i < d.length; i += 4) { const v = d[i]; if (Math.abs(v) > .015) { s += v * v; n++; } }
+  const rms = n > 200 ? Math.sqrt(s / n) : .1; buf._vg = clamp(.11 / rms, .4, 3.5); return buf._vg;
+}
+
+/* ---------- built-in stock illustrations ---------- */
+const STOCK = [
+  { id: 'cta-buttons', name: 'Subscribe, like, comment, share', cat: 'cta', kind: 'cta', tags: '*subscribe *subscribers channel *youtube outro button buttons notification bell follow' },
+  { id: 'city-digital', name: 'Digital city skyline', cat: 'bg', kind: 'bg', tags: 'city cities *digital smart *skyline building buildings future *futuristic technology urban tower' },
+  { id: 'data-wave', name: 'Data wave', cat: 'bg', kind: 'bg', tags: 'data wave digital technology information *internet *cyber code *binary' },
+  { id: 'network-people', name: 'People network', cat: 'bg', kind: 'bg', tags: '*network people team users *community social connection connected *audience members customers' },
+  { id: 'growth-chart', name: 'Growth chart', cat: 'bg', kind: 'bg', tags: 'growth chart increase *profit business *economy *finance market *statistics *sales money *invest *investing stock' },
+  { id: 'rising-arrows', name: 'Rising arrows', cat: 'bg', kind: 'bg', tags: 'rise rising increase growth progress boost improve success' },
+  { id: 'video-player', name: 'Video player', cat: 'icons', kind: 'icon', tags: '*video *videos player *movie film clip stream streaming *youtube' },
+  { id: 'video-list', name: 'Video playlist', cat: 'icons', kind: 'icon', tags: '*playlist *tutorial *course lesson episodes' },
+  { id: 'social-icons', name: 'Heart, comment, send, save', cat: 'icons', kind: 'sheet', tags: 'heart love comment comments *bookmark social *instagram' },
+  { id: 'ai-icons', name: 'Artificial intelligence icons', cat: 'icons', kind: 'sheet', tags: '*ai *artificial intelligence *robot *robots machine learning brain *neural *chatbot *algorithm' },
+  { id: 'workflow', name: 'Workflow icons', cat: 'icons', kind: 'sheet', tags: '*workflow process *automation management organize *productivity' },
+  { id: 'teamwork', name: 'Teamwork icons', cat: 'icons', kind: 'sheet', tags: '*teamwork *collaboration *partnership leadership team' },
+  { id: 'healthcare', name: 'Healthcare icons', cat: 'icons', kind: 'sheet', tags: '*health *healthcare *medical *doctor *hospital *medicine *nurse *clinic *patient' },
+  { id: 'contact-icons', name: 'Contact icons', cat: 'icons', kind: 'sheet', tags: 'contact *email *phone address *website mail' },
+  { id: 'contact-solid', name: 'Contact icons, solid', cat: 'icons', kind: 'sheet', tags: '*profile contact person user *email' },
+  { id: 'date-time-location', name: 'Date, time, location', cat: 'icons', kind: 'sheet', tags: '*calendar *schedule *clock event date' },
+  { id: 'sparkles', name: 'Sparkles and stars', cat: 'arrows', kind: 'sheet', tags: '*sparkle *sparkles stars *glitter magic shine' },
+  { id: 'arrows-black', name: 'Black arrows', cat: 'arrows', kind: 'sheet', tags: '*arrow *arrows direction pointer' },
+  { id: 'chevrons-blue', name: 'Blue chevrons', cat: 'arrows', kind: 'sheet', tags: '*chevron *chevrons speed fast swipe' },
+  { id: 'arrows-cyan', name: 'Cyan arrows', cat: 'arrows', kind: 'sheet', tags: 'refresh cycle loop exchange repeat' }
+];
+const STOCK_CATS = [['all', 'All'], ['cta', 'Subscribe card'], ['bg', 'Backgrounds'], ['icons', 'Icons'], ['arrows', 'Arrows and sparkles']];
+let stockLoad = null;
+function loadStock() {
+  if (window.RW_STOCK) return Promise.resolve(window.RW_STOCK);
+  if (!stockLoad) stockLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'stock.js?v=1'; s.onload = () => res(window.RW_STOCK); s.onerror = () => { stockLoad = null; s.remove(); rej(new Error('Could not load the stock pictures.')); }; document.head.append(s); });
+  return stockLoad;
+}
+const stem = w => w.replace(/(ing|es|s)$/, '');
+function stockScore(it, words, used) {
+  let n = 0; it.tags.split(' ').forEach(t => { const st = t[0] === '*', k = stem(st ? t.slice(1) : t); if (words.some(w => w.length >= 2 && w === k)) n += st ? 1.2 : .6; });
+  return n >= 1.1 ? n + (it.kind === 'bg' ? .3 : 0) - (used[it.id] || 0) * .6 : 0;
+}
+function stockMatch(text, used) {
+  const words = [...new Set((String(text).toLowerCase().match(/[a-z]+/g) || []).map(stem))]; let best = null, bs = 0;
+  STOCK.forEach(it => { if (it.cat === 'cta') return; const s = stockScore(it, words, used || {}); if (s > bs) { bs = s; best = it; } });
+  return bs > 0 ? best : null;
+}
+async function stockImage(id) {
+  const have = S.images.find(i => i.stock === id); if (have) return have;
+  const it = STOCK.find(x => x.id === id), data = (await loadStock())[id]; if (!it || !data) throw new Error('Missing stock picture');
+  const blob = await (await fetch(data)).blob(), im = await importFile(new File([blob], it.name + (blob.type === 'image/png' ? '.png' : '.jpg'), { type: blob.type }));
+  im.name = it.name; im.stock = id; S.images.push(im); return im;
+}
+function stockShot(it, im, i, over) { return newShot(im.id, i, Object.assign({ fit: it.kind === 'bg' ? 'fill' : 'fit' }, over || {})); }
+async function addStock(id, opts) {
+  const it = STOCK.find(x => x.id === id); if (!it) return; if (S.sample) clearSample();
+  const im = await stockImage(id), sh = stockShot(it, im, S.shots.length, it.kind === 'cta' ? { dur: 3, move: 'push', caption: '' } : {});
+  if (opts && opts.end) S.shots.push(sh); else S.shots.push(sh); eyeAuto(); S.t = 0; renderShots(); touch(); return sh;
+}
+/* gives every shot that still has no picture a matching stock illustration, when one fits */
+async function stockFill(shots) {
+  if (!$('stockAuto') || !$('stockAuto').checked) return 0; let n = 0; const used = {};
+  S.images.forEach(i => { if (i.stock) used[i.stock] = (used[i.stock] || 0) + S.shots.filter(s => s.imgId === i.id).length; });
+  for (const sh of shots) {
+    if (sh.imgId || !(sh.say || sh.q)) continue;
+    const it = stockMatch((sh.say || '') + ' ' + (sh.q || '') + ' ' + (sh.caption || ''), used); if (!it) continue;
+    try { const im = await stockImage(it.id); sh.imgId = im.id; if (it.kind !== 'bg') sh.fit = 'fit'; used[it.id] = (used[it.id] || 0) + 1; n++; } catch (e) { break; }
+  }
+  return n;
+}
+async function addSubscribeCard() { const sh = await addStock('cta-buttons', { end: true }); if (sh) sh.dur = 3; return sh; }
+function initStock() {
+  const pane = $('pane-images'), box = h('details', { class: 'stockbox', id: 'stockBox' },
+    h('summary', {}, 'Stock illustrations ', h('span', { class: 'note', text: STOCK.length + ' built in, free' })),
+    h('div', { class: 'chips', id: 'stockChips', role: 'group', 'aria-label': 'Stock categories' }),
+    h('div', { class: 'stockgrid', id: 'stockGrid' }),
+    h('label', { class: 'check', for: 'stockAuto' }, h('input', { type: 'checkbox', id: 'stockAuto', checked: true }), ' Use them automatically when a line has no photo'),
+    h('div', { class: 'status', id: 'stockStatus', role: 'status', 'aria-live': 'polite' }));
+  pane.append(box); let cat = 'all', built = false;
+  const paint = async () => {
+    const grid = $('stockGrid'), st = $('stockStatus'); st.classList.remove('err');
+    try { const data = await loadStock(); grid.replaceChildren(...STOCK.filter(x => cat === 'all' || x.cat === cat).map(it => h('button', { class: 'stk', type: 'button', 'data-id': it.id, 'aria-label': 'Add ' + it.name, onclick: async () => { try { await addStock(it.id); toast('Added: ' + it.name); } catch (e) { toast('Could not add that picture'); } } }, h('img', { src: data[it.id], alt: '', loading: 'lazy' }), h('span', { text: it.name })))); st.textContent = ''; }
+    catch (e) { st.textContent = 'Could not load the stock pictures. Check your connection and try again.'; st.classList.add('err'); }
+  };
+  $('stockChips').append(...STOCK_CATS.map(([k, t]) => h('button', { class: 'chip' + (k === 'all' ? ' on' : ''), type: 'button', 'aria-pressed': String(k === 'all'), onclick: e => { cat = k; [...$('stockChips').children].forEach(c => { const on = c === e.currentTarget; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); }); paint(); } }, t)));
+  box.addEventListener('toggle', () => { if (box.open && !built) { built = true; paint(); } });
+  $('toolCta').addEventListener('click', async () => { try { await addSubscribeCard(); toast('Subscribe card added at the end'); } catch (e) { toast('Could not add the card'); } });
+}
+
+/* ---------- start from a web page ---------- */
+function initPageReader() {
+  const sec = $('research'), box = h('div', { class: 'pagebox' },
+    h('div', { class: 'sub-lab', text: 'Or start from a web page' }),
+    h('div', { class: 'row' }, h('input', { type: 'text', id: 'pageUrl', placeholder: 'https://example.com/article', 'aria-label': 'Web page link', style: 'flex:1 1 200px' }), h('button', { class: 'btn small', id: 'pageGo', type: 'button' }, 'Read page')),
+    h('div', { class: 'status', id: 'pageStatus', role: 'status', 'aria-live': 'polite' }),
+    h('div', { class: 'stockgrid', id: 'pageImgs' }),
+    h('div', { class: 'row', id: 'pageAct', hidden: true }, h('button', { class: 'btn small', id: 'pageBuild', type: 'button' }, 'Build video from this text')),
+    h('div', { class: 'note', text: 'Reads the text and pictures of one public page, then fills the script so you can edit it. Only use words and pictures you have the right to use.' }));
+  sec.append(box);
+  const st = $('pageStatus'); let page = null;
+  const err = m => { st.textContent = m; st.classList.add('err'); };
+  const sentencesOf = text => { const out = []; let n = 0; for (const s of ideaSentences(text)) { if (s.length < 25) continue; out.push(s); n += s.length; if (n > 900 || out.length >= 8) break; } return out; };
+  $('pageGo').addEventListener('click', async () => {
+    const u = $('pageUrl').value.trim(); st.classList.remove('err');
+    if (!/^https:\/\//i.test(u)) { err('Paste a link that starts with https://'); return; }
+    $('pageGo').disabled = true; st.textContent = 'Reading the page...'; $('pageImgs').replaceChildren(); $('pageAct').hidden = true;
+    try {
+      const code = needCode(); page = await api('/api/page?u=' + encodeURIComponent(u), { headers: { 'x-access-code': code } });
+      const lines = sentencesOf(page.text || page.description); if (!lines.length) { err('That page has no readable article text.'); return; }
+      $('script').value = lines.join(' ').slice(0, 3000); $('script').dispatchEvent(new Event('input', { bubbles: true }));
+      st.textContent = `Read "${page.title}". The script is filled in (Script tab). ${page.images.length ? 'Tap pictures below to add them.' : ''}`;
+      page.images.forEach(im => $('pageImgs').append(h('button', { class: 'stk', type: 'button', 'aria-label': 'Add picture ' + (im.alt || ''), onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await useResult({ full: im.url, title: im.alt || page.title, page: page.url, author: page.site, license: 'Check the usage rights', any: true }, null); renderShots(); touch(); toast('Picture added'); } catch (x) { toast(x.message || 'Could not add that picture'); b.disabled = false; } } }, h('img', { src: im.url, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }), h('span', { text: im.alt || 'Page picture' }))));
+      $('pageAct').hidden = false;
+    } catch (e) { err(e.status === 401 ? 'Wrong access code.' : (e.message || 'Could not read that page.')); }
+    finally { $('pageGo').disabled = false; }
+  });
+  $('pageUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('pageGo').click(); } });
+  $('pageBuild').addEventListener('click', () => { const t = document.getElementById('tab-script'); if (t) t.click(); $('buildScript').click(); });
+}
+
 function initStyle() {
   const pane = $('pane-images'), box = h('div', { class: 'paint' }, h('label', { for: 'paintKind' }, 'Paint a scene or character (free, drawn in your browser)'),
     h('div', { class: 'row' }, h('select', { id: 'paintKind' }, ...Object.entries(PAINTERS).map(([k, v]) => h('option', { value: k, text: v[0] }))), h('button', { class: 'btn', id: 'paintGo', type: 'button', onclick: () => { paintAndAdd().catch(() => toast('Could not paint that')); } }, 'Paint')));
@@ -2823,7 +3362,7 @@ initFX2();
 initStyle();
 initPro();
 initMotion();
-initEss();
+initEss(); initEye(); initFontPicker(); initVoices(); initStock(); initPageReader();
 const aiReady = aiInit();
 
 setPlayIcon(); setFormat('9:16'); loadSample(); renderShots(); touch();

@@ -96,3 +96,13 @@ Glass panels over a slow aurora backdrop, gradient accents, pill controls, round
 - The preview is drawn at 720p so playback stays smooth even when 1080p/60 is chosen; recording and Save frame use the full chosen size.
 - Hover spotlight is throttled per frame and no longer restyles every child; shot progress bars use transforms.
 - Fixed: undo history could record half-finished edits while the Add text or Edit look window was open.
+
+## Eye trace, voices, fonts, attention recipe, stock pictures, more sources
+
+- **Eye trace** (Walter Murch's rule): every cut is graded smooth, ok or jump by how far the subject moves on screen. *Cut flow* in the Look panel picks Smooth, Energy or Off. *Match eye trace* fixes jumps, *Show eye trace* draws the guide on the preview, and Check my video reports jumps. Moves you pick yourself are never overwritten. The subject is found by a colour and contrast guess, not face detection, so adjust the focus point when it guesses wrong.
+- **Caption font picker**: every font in the list is shown in its own style (bold names are bold) so you see what it looks like before choosing.
+- **Voices**: tap a voice and it says "Hello there, this is my voice." *Studio* voices (Kokoro, free) run on your device after a one time download of about 90 MB and are recorded into the video. *Server* voices need the server. *Device* voices are preview only because browsers cannot record them.
+- **Attention recipe** (Look panel, Style recipe, on by default), taken from the six reference videos: loudness about -14 LUFS with no dead air (shared compressor and limiter, voices levelled, music ducked), 1 to 3 captions words at a time at about 70% of the height, a change or push-in every 2 to 3 s, a 2.4 s hook, quick 0.2 s transitions, pictures that do not fill the frame shown whole over a blurred copy, and cuts that follow the eye. Optional: a red arrow that points at the subject.
+- **Stock illustrations** (`stock.js`, loaded only when used): 20 built in pictures (Subscribe/Like/Comment/Share card, icon sets, arrows, sparkles, tech backgrounds). Add them from the Images tab, add the Subscribe card from the shot tools or Autopilot, and the app uses a matching one when a script line has no photo.
+- **More sources**: image search now also covers NASA, the Art Institute of Chicago, the Cleveland Museum of Art and the Met (public domain or CC0 only). `api/page.js` reads one public web page (text and pictures) to start a video; it only fetches public https addresses.
+- Files to upload when updating: `index.html`, `stock.js`, `sw.js`, `README.md`, `vercel.json`, and in `api`: `images.js`, `imgfetch.js`, `page.js`.
