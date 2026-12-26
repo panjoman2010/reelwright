@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="description" content="Turn images and ideas into short videos with camera moves, captions, color grades and a generated soundtrack.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@800&family=Montserrat:wght@800&family=Poppins:wght@700&family=Inter:wght@800&family=Abril+Fatface&family=Syne:wght@800&family=Anton&family=Syncopate:wght@700&family=Quicksand:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@800&family=Montserrat:wght@800&family=Poppins:wght@700&family=Inter:wght@800&family=Abril+Fatface&family=Syne:wght@800&family=Anton&family=Syncopate:wght@700&family=Quicksand:wght@500&family=Caveat:wght@700&display=swap">
 <style>
 /* Layout: three-column editing desk (brief | monitor | look) over a full-width shot rail.
    Palette: studio black, tungsten amber for action, gel blue for playhead state. */
@@ -1018,6 +1018,7 @@ function drawShot(it, t, o) {
     if (FILTER_OK) { const f = []; if (ad.b != null && ad.b !== 100) f.push(`brightness(${ad.b}%)`); if (ad.c != null && ad.c !== 100) f.push(`contrast(${ad.c}%)`); if (ad.s != null && ad.s !== 100) f.push(`saturate(${ad.s}%)`); if (ad.sepia) f.push(`sepia(${ad.sepia}%)`); if (ad.gray) f.push(`grayscale(${ad.gray}%)`); if (ad.hue) f.push(`hue-rotate(${ad.hue}deg)`); if (ad.bl) f.push(`blur(${(ad.bl * W / 720).toFixed(1)}px)`); if (f.length) ctx.filter = f.join(' '); }
   }
   if (!img) drawBackdrop(sh, p, lt); else if (sh.move === 'float') drawFloat(img, sh, p, lt); else drawMoved(img, sh, p, lt);
+  if (sh.host || sh.cast) drawCharacters(sh, lt);
   ctx.restore();
 }
 function applyGrade() {
@@ -1369,7 +1370,7 @@ function renderShotsRaw() {
       img ? h('img', { src: img.thumb, alt: '', class: (sh._seen !== sh.imgId ? 'fresh' : '') }) : h('div', { class: 'bd' + (sh.pending ? ' sk' : ''), style: `background:linear-gradient(135deg,${PALS[sh.palette % PALS.length][1]},${PALS[sh.palette % PALS.length][2]});` + (sh.pending ? shimmerDelay() : '') }),
       h('span', { class: 'idx mono', text: pad(i + 1) }), durLab, h('i', { class: 'prog' }));
     sh._seen = sh.imgId;
-    const nShots = S.shots.length, menuItems = () => [{ label: 'Move earlier', icon: ICON.left, disabled: i === 0, onSelect: () => moveShot(i, -1) }, { label: 'Move later', icon: ICON.right, disabled: i === nShots - 1, onSelect: () => moveShot(i, 1) }, { label: 'Set focus point', icon: ICON.target, disabled: title, onSelect: () => openFocus(sh) }, { label: 'Edit look', icon: ICON.target, onSelect: () => openAdjust(sh) }, { label: 'Record my voice', icon: ICON.plus, onSelect: () => openRecord(sh) }, ...(sh.audio ? [{ label: 'Remove voice', icon: ICON.copy, onSelect: () => { sh.audio = null; sh.audioBlob = null; sh.audioKey = ''; renderShots(); touch(); toast('Voice removed'); } }] : []), { label: 'Duplicate', icon: ICON.copy, onSelect: () => { S.shots.splice(i + 1, 0, Object.assign({}, sh, { id: uid('s') })); renderShots(); touch(); } }, '-', { label: 'Remove', icon: ICON.trash, danger: true, hold: 700, onSelect: () => removeShot(i) }];
+    const nShots = S.shots.length, menuItems = () => [{ label: 'Move earlier', icon: ICON.left, disabled: i === 0, onSelect: () => moveShot(i, -1) }, { label: 'Move later', icon: ICON.right, disabled: i === nShots - 1, onSelect: () => moveShot(i, 1) }, { label: 'Set focus point', icon: ICON.target, disabled: title, onSelect: () => openFocus(sh) }, { label: 'Edit look', icon: ICON.target, onSelect: () => openAdjust(sh) }, { label: 'Record my voice', icon: ICON.plus, onSelect: () => openRecord(sh) }, ...artItems(sh), ...(sh.audio ? [{ label: 'Remove voice', icon: ICON.copy, onSelect: () => { sh.audio = null; sh.audioBlob = null; sh.audioKey = ''; renderShots(); touch(); toast('Voice removed'); } }] : []), { label: 'Duplicate', icon: ICON.copy, onSelect: () => { S.shots.splice(i + 1, 0, Object.assign({}, sh, { id: uid('s') })); renderShots(); touch(); } }, '-', { label: 'Remove', icon: ICON.trash, danger: true, hold: 700, onSelect: () => removeShot(i) }];
     const more = h('button', { class: 'btn small more', type: 'button', 'aria-label': `More actions for shot ${i + 1}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: e => openMenu(e.currentTarget, menuItems(), e.detail === 0) }, svg(ICON.more, { width: 18, height: 18 }));
     const act = (label, fn, dis) => h('button', { class: 'btn small', type: 'button', onclick: fn, disabled: !!dis }, label);
     const card = h('article', { class: 'shot' }, thumb,
@@ -1443,7 +1444,7 @@ function autoArrange() {
     if (sents.length) shots.push(newShot(null, 0, { dur: 3, caption: trimWords(sents[0], 9), k: .8 }));
     S.images.forEach((im, i) => shots.push(newShot(im.id, i, {})));
   } else sents.slice(0, 6).forEach((s, i) => shots.push(newShot(null, i, { dur: 3, caption: trimWords(s, 12), k: .8 })));
-  S.shots = shots; applyFormula(); S.t = 0; renderShots(); touch(); status(`Arranged ${shots.length} shot${shots.length === 1 ? '' : 's'}. Adjust anything below.`);
+  S.shots = shots; applyFormula(); storyAfter(); S.t = 0; renderShots(); touch(); status(`Arranged ${shots.length} shot${shots.length === 1 ? '' : 's'}. Adjust anything below.`);
 }
 let samplFn = null, planning = false;
 function sampleErr(e) {
@@ -1484,7 +1485,7 @@ function applyPlan(plan) {
   });
   if (!shots.length) throw { code: 'invalid_json' };
   S.images.forEach((im, i) => { if (!shots.some(s => s.imgId === im.id)) shots.push(newShot(im.id, i, {})); });
-  S.shots = shots; applyFormula(); if (GRADES.some(g => g[0] === plan.grade)) { S.grade = plan.grade; $('grade').value = plan.grade; }
+  S.shots = shots; applyFormula(); storyAfter(); if (GRADES.some(g => g[0] === plan.grade)) { S.grade = plan.grade; $('grade').value = plan.grade; }
   if (TRANS.some(g => g[0] === plan.transition)) { S.trans = plan.transition; $('trans').value = plan.transition; }
   S.t = 0; renderShots(); touch(); FX.bp.plan.done('Planned'); status(`Claude planned ${shots.length} shots${plan.title ? ': ' + String(plan.title).slice(0, 60) : ''}.`);
 }
@@ -1770,7 +1771,7 @@ async function buildFromScript() {
     if (Web.images) S.shots.forEach(x => { x.pending = true; });
     S.t = 0; renderShots(); touch();
     let imgs = 0, missed = 0; const usedPages = new Set();
-    if (Web.images) {
+    if (Web.images && S.artMode !== 'story') {
       for (let i = 0; i < S.shots.length; i++) {
         status(`Finding an image for line ${i + 1} of ${S.shots.length}...`); FX.bp.build.run(i / S.shots.length * .8, `Image ${i + 1} of ${S.shots.length}`); if (i) S.shots[i - 1].pending = false;
         try {
@@ -1780,12 +1781,13 @@ async function buildFromScript() {
         } catch (e) { missed++; if (e.status === 401) { status('Wrong access code.', true); break; } }
       }
     }
+    let art = 0; try { status('Painting storybook scenes...'); FX.bp.build.run(.8, 'Painting scenes'); art = await storyFill(S.shots); if (art) { missed = Math.max(0, missed - art); renderShots(); touch(); } } catch (e) { }
     let stk = 0; try { stk = await stockFill(S.shots); if (stk) { missed = Math.max(0, missed - stk); renderShots(); touch(); } } catch (e) { }
     S.shots.forEach(x => { x.pending = false; }); applyFormula();
     let voiced = 0;
     if (canVoice()) { FX.bp.build.run(.85, 'Recording voices'); voiced = await voiceAll(true); }
     renderShots(); touch(); S.t = 0; render(); FX.bp.build.done('Video built');
-    const parts = [`Built ${S.shots.length} shots`]; if (Web.images) parts.push(`${imgs} web image${imgs === 1 ? '' : 's'}`); if (stk) parts.push(`${stk} stock illustration${stk === 1 ? '' : 's'}`); if (canVoice()) parts.push(`${voiced} voice line${voiced === 1 ? '' : 's'}`);
+    const parts = [`Built ${S.shots.length} shots`]; if (Web.images) parts.push(`${imgs} web image${imgs === 1 ? '' : 's'}`); if (art) parts.push(`${art} storybook scene${art === 1 ? '' : 's'}`); if (stk) parts.push(`${stk} stock illustration${stk === 1 ? '' : 's'}`); if (canVoice()) parts.push(`${voiced} voice line${voiced === 1 ? '' : 's'}`);
     status(parts.join(', ') + (missed ? `. ${missed} line${missed === 1 ? '' : 's'} had no image; use Find image on those shots.` : '.') + (!Web.images && !canVoice() ? ' Connect the server to add web images and recorded voice.' : ''), false);
     webStatus('');
   } finally { building = false; $('buildScript').disabled = false; S.shots.forEach(x => { x.pending = false; }); if (FX.bp.build.state() !== 'done') FX.bp.build.idle(); }
@@ -1808,7 +1810,7 @@ async function runResearch(forcedTitle) {
       data.scenes.flatMap(sc => splitScene(sc.text, AP ? AP.per : 1).map((tx, j) => ({ tx, q: j ? '' : sc.q }))).map((p, i) => newShot(null, i + 1, { say: p.tx, caption: caps ? trimWords(p.tx, 9) : '', dur: clamp(wc(p.tx) / 2.6 + .8, 2.4, 10), k: .9, q: p.q, pending: true })));
     S.t = 0; $('script').value = data.scenes.map(s => s.text).join(' '); renderShots(); touch();
     let imgs = 0, missed = 0; const used = new Set();
-    for (let i = 1; i < S.shots.length; i++) {
+    for (let i = 1; i < S.shots.length && S.artMode !== 'story'; i++) {
       const sh = S.shots[i]; rStatus(`Found "${data.title}". Finding a reference image for shot ${i} of ${S.shots.length - 1}...`); FX.bp.r.run(.2 + .65 * (i - 1) / (S.shots.length - 1), `Image ${i} of ${S.shots.length - 1}`); if (i > 1) S.shots[i - 1].pending = false;
       const tries = [sh.q, data.title + ' ' + keywords(sh.say, 2), data.title].filter((q, k, a) => q && a.indexOf(q) === k); let done = false;
       for (const q of tries) {
@@ -1818,6 +1820,7 @@ async function runResearch(forcedTitle) {
       if (!done) missed++;
     }
     S.shots.forEach(x => { x.pending = false; });
+    try { rStatus('Painting storybook scenes...'); FX.bp.r.run(.88, 'Painting scenes'); const art = await storyFill(S.shots); if (art) { imgs += art; missed = Math.max(0, missed - art); renderShots(); touch(); } } catch (e) { }
     try { const stk = await stockFill(S.shots); if (stk) { imgs += stk; missed = Math.max(0, missed - stk); renderShots(); touch(); } } catch (e) { }
     applyFormula(); let voiced = 0; if (canVoice()) { FX.bp.r.run(.9, 'Recording voices'); rStatus('Recording the voiceover...'); voiced = await voiceAll(true); }
     renderShots(); touch(); S.t = 0; render(); webStatus(''); FX.bp.r.done('Video built');
@@ -2215,7 +2218,7 @@ const DB = {
   get(k) { return this.run('readonly', s => s.get(k)); },
   set(k, v) { return this.run('readwrite', s => s.put(v, k)); }
 };
-const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos', 'eyeMode', 'formula', 'vstyle'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade', 'pointers', 'stockAuto'];
+const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos', 'eyeMode', 'formula', 'vstyle', 'artMode', 'hostSide'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade', 'pointers', 'stockAuto', 'hostOn'];
 function readSettings() {
   const st = { format: S.format, idea: $('idea').value, script: $('script').value, topic: $('topic').value, wm: $('wm').value };
   SETTING_SELECTS.concat(SETTING_RANGES).forEach(id => { st[id] = $(id).value; }); SETTING_CHECKS.forEach(id => { st[id] = $(id).checked; }); st.voiceName = S.voiceName || ''; st.voicePick = S.voicePick || ''; st.overlays = JSON.parse(JSON.stringify(S.overlays || [])); st.mixSeed = S.mixSeed || 0;
@@ -2240,7 +2243,7 @@ let saveTimer = 0, saveBusy = false;
 async function saveProject() {
   if (S.sample) return; if (building || S.exporting || saveBusy) { schedSave(); return; } saveBusy = true;
   try {
-    const images = S.images.filter(i => i.blob).map(i => ({ id: i.id, name: i.name, credit: i.credit || null, blob: i.blob }));
+    const images = S.images.filter(i => i.blob).map(i => ({ id: i.id, name: i.name, credit: i.credit || null, art: i.art || null, blob: i.blob }));
     const shots = S.shots.map(s => { const o = Object.assign({}, s); delete o.audio; delete o.pending; delete o._seen; return o; });
     await DB.set('project', { v: 1, savedAt: Date.now(), settings: readSettings(), shots, images, sources: S.sources || [], music: FX.music.blob ? { blob: FX.music.blob, name: FX.music.name } : null });
   } catch (e) { } finally { saveBusy = false; }
@@ -2249,7 +2252,7 @@ async function restoreProject(given) {
   let p = given; if (!p) { try { p = await DB.get('project'); } catch (e) { return false; } }
   if (!p || !Array.isArray(p.shots) || !(p.shots.length || (p.images || []).length)) return false;
   pause(); const map = {}, imgs = [];
-  for (const rec of p.images || []) { try { const im = await importFile(new File([rec.blob], rec.name || 'image.jpg', { type: rec.blob.type || 'image/jpeg' })); im.name = rec.name; if (rec.credit) im.credit = rec.credit; imgs.push(im); map[rec.id] = im.id; } catch (e) { } }
+  for (const rec of p.images || []) { try { const im = await importFile(new File([rec.blob], rec.name || 'image.jpg', { type: rec.blob.type || 'image/jpeg' })); im.name = rec.name; if (rec.credit) im.credit = rec.credit; if (rec.art) im.art = rec.art; imgs.push(im); map[rec.id] = im.id; } catch (e) { } }
   S.sample = false; S.images = imgs; S.sources = p.sources || [];
   S.shots = p.shots.map(o => { const s = Object.assign(newShot(null, 0), o, { id: uid('s') }); s.imgId = o.imgId ? (map[o.imgId] || null) : null; s.audio = null; return s; });
   if (p.music && p.music.blob) { try { await setMusic(p.music.blob, p.music.name, false); } catch (e) { } }
@@ -2712,6 +2715,8 @@ function openInfo(title, nodes, label) {
 function openHelp() {
   const qa = [['How do I make a video?', 'Type an idea or script, add pictures, then press Auto-arrange. Or open the Auto tab, type a topic and press Make the whole video.'],
     ['What is the attention recipe?', 'It is a set of habits found in the reference videos you gave me: loud and even sound, no dead air, one to three big words on screen at a time, a change of picture or push-in every two to three seconds, pictures that do not fill the frame shown over a blurred copy, and cuts that keep the eye on the subject. It runs on every video the app builds. Turn it off in the Look panel under Style recipe.'],
+    ['What is the host character?', 'The guy you supplied is the presenter in every video. He stands to one side of each shot, bobs with the voice and slides in at the start of each shot. People in a scene (a crowd, farmers, a family) are drawn in his flat style. Turn him off, move him or repaint a scene in the Storybook art panel (Images tab) or from a shot\'s menu.'],
+    ['Where do the storybook scenes come from?', 'They are painted in your browser, free: forest, neon street, cobblestone town, cosy room, desert, sea, mountains, space and a chalkboard for numbers. They copy the flat storybook look of your reference pictures. They are not AI images, so they will not match a specific place exactly. Choose Photos only in the Images tab to use web photos instead.'],
     ['What are stock illustrations?', 'Pictures built into the app: a Subscribe, Like, Comment and Share card, icon sets, arrows, sparkles and blue tech backgrounds. Open Stock illustrations in the Images tab to add one. When a script line has no photo and its words match one of them, the app adds a fitting picture for you. Switch that off in the same panel.'],
     ['Can I build a video from a web page?', 'Yes. In the Research tab paste a link under Start from a web page. The app reads the text and pictures, fills the script, and lets you pick pictures. Only use words and pictures you have the right to use.'],
     ['What does Delivery do?', 'It copies the pace, pauses and tone measured from two reference voiceovers. Punchy explainer speaks about 10 percent faster, breaks between sentences are about 0.3 seconds and shots follow each other with almost no gap. Deep narrator is steady with breaks of about 0.45 seconds. Both add a little body and soften hiss. It cannot copy a real person\'s voice. Pick the voice marked Closest for the nearest sound.'],
@@ -3247,6 +3252,7 @@ function drawPointer(t, act) {
 }
 /* run after a video is built: caption look, pacing, picture fit, hook, then the eye-trace plan */
 function applyFormula() {
+  try { assignHost(S.shots); } catch (e) { }
   if (formulaOn()) {
     if (S.capStyle === 'lower') { S.capStyle = 'words'; $('capStyle').value = 'words'; }
     if (!S.capPos || S.capPos === 'bottom') { S.capPos = 'low'; $('capPos').value = 'low'; }
@@ -3390,6 +3396,284 @@ function initPageReader() {
   $('pageBuild').addEventListener('click', () => { const t = document.getElementById('tab-script'); if (t) t.click(); $('buildScript').click(); });
 }
 
+/* ---------- storybook art: painted scenes, host character and cast ---------- */
+const INK = '#102028';
+const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+function vgrad(c, y0, y1, stops, x0 = 0, x1 = 0) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
+function mix(a, b, t) { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function blobPath(c, x, y, r, R, n = 9, wob = .18) { c.beginPath(); const pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = r * (1 + (R() - .5) * wob * 2); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr * .9]); } c.moveTo((pts[0][0] + pts[n - 1][0]) / 2, (pts[0][1] + pts[n - 1][1]) / 2); for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } c.closePath(); }
+function cloudShape(c, x, y, s, col, sh) { c.fillStyle = col; c.beginPath(); [[0, 0, 1], [-.9, .25, .7], [.95, .2, .75], [.4, -.35, .75], [-.4, -.25, .6]].forEach(([dx, dy, r]) => { c.moveTo(x + dx * s + r * s * .5, y + dy * s); c.arc(x + dx * s, y + dy * s, r * s * .5, 0, Math.PI * 2); }); c.fill(); if (sh) { c.fillStyle = sh; c.beginPath(); c.ellipse(x, y + s * .28, s * 1.35, s * .18, 0, 0, Math.PI * 2); c.fill(); } }
+function lightRays(c, W, H, x, y, n, col, a, R) { c.save(); c.globalCompositeOperation = 'screen'; for (let i = 0; i < n; i++) { const ang = Math.PI * (.35 + R() * .3) , w = .03 + R() * .05; c.fillStyle = col; c.globalAlpha = a * (.4 + R() * .6); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(ang - w) * H * 2, y + Math.sin(ang - w) * H * 2); c.lineTo(x + Math.cos(ang + w) * H * 2, y + Math.sin(ang + w) * H * 2); c.fill(); } c.restore(); }
+function finishArt(c, W, H, R, o = {}) {
+  c.save(); const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .62); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(8,12,24,' + (o.vig == null ? .38 : o.vig) + ')'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'overlay'; c.globalAlpha = .1; for (let i = 0; i < 1400; i++) { c.fillStyle = R() > .5 ? '#fff' : '#000'; const s = 1 + R() * 2.4; c.fillRect(R() * W, R() * H, s, s); } c.restore();
+}
+function pineTree(c, x, base, h, col, hi, R) { const w = h * .34; c.fillStyle = col; for (let i = 0; i < 4; i++) { const y = base - h * (.2 + i * .22), ww = w * (1 - i * .2); c.beginPath(); c.moveTo(x - ww, y); c.lineTo(x, y - h * .34); c.lineTo(x + ww, y); c.closePath(); c.fill(); } c.fillStyle = hi; c.beginPath(); c.moveTo(x, base - h * .9); c.lineTo(x + w * .4, base - h * .55); c.lineTo(x, base - h * .5); c.fill(); c.fillStyle = '#2d2230'; c.fillRect(x - h * .02, base - h * .2, h * .04, h * .2); }
+function roundTree(c, x, base, h, trunk, leaf, leafHi, R, lean = 0) {
+  const tw = h * .07; c.fillStyle = trunk; c.beginPath(); c.moveTo(x - tw, base); c.quadraticCurveTo(x - tw * .6 + lean, base - h * .4, x - tw * .5 + lean, base - h * .62); c.lineTo(x + tw * .5 + lean, base - h * .62); c.quadraticCurveTo(x + tw * .6 + lean, base - h * .4, x + tw, base); c.fill();
+  const cx = x + lean, cy = base - h * .72; c.fillStyle = leaf; for (let i = 0; i < 9; i++) { const a = R() * Math.PI * 2, d = R() * h * .22; blobPath(c, cx + Math.cos(a) * d * 1.2, cy + Math.sin(a) * d * .6, h * (.17 + R() * .1), R, 8, .12); c.fill(); }
+  c.fillStyle = leafHi; for (let i = 0; i < 6; i++) { const a = -Math.PI * (.2 + R() * .6), d = R() * h * .2; blobPath(c, cx + Math.cos(a) * d * 1.2, cy + Math.sin(a) * d * .7 - h * .04, h * (.07 + R() * .06), R, 7, .15); c.fill(); }
+}
+function rockShape(c, x, y, w, h, col, hi, R) { c.fillStyle = col; c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x - w * .42, y - h * .55); c.lineTo(x - w * .12, y - h); c.lineTo(x + w * .3, y - h * .85); c.lineTo(x + w / 2, y - h * .25); c.lineTo(x + w * .45, y); c.closePath(); c.fill(); c.fillStyle = hi; c.beginPath(); c.moveTo(x - w * .12, y - h); c.lineTo(x + w * .3, y - h * .85); c.lineTo(x + w * .5, y - h * .25); c.lineTo(x + w * .1, y - h * .5); c.closePath(); c.fill(); }
+function flowers(c, x0, x1, y0, y1, n, cols, size, R) { for (let i = 0; i < n; i++) { const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0), s = size * (.6 + (y - y0) / (y1 - y0 + 1) * .9); c.fillStyle = cols[Math.floor(R() * cols.length)]; c.beginPath(); c.arc(x, y, s, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#3f8a2a'; c.lineWidth = Math.max(1, s * .35); c.beginPath(); c.moveTo(x, y); c.lineTo(x + (R() - .5) * s, y + s * 3); c.stroke(); } }
+function grassBlades(c, x0, x1, base, h, n, cols, R) { for (let i = 0; i < n; i++) { const x = x0 + R() * (x1 - x0), hh = h * (.4 + R() * .6), w = h * .08; c.fillStyle = cols[Math.floor(R() * cols.length)]; c.beginPath(); c.moveTo(x - w, base); c.quadraticCurveTo(x - w * .3, base - hh * .6, x + (R() - .5) * h * .3, base - hh); c.quadraticCurveTo(x + w * .3, base - hh * .5, x + w, base); c.fill(); } }
+
+const SCENES = {
+  forest(c, W, H, R) {
+    const u = H / 720; c.fillStyle = vgrad(c, 0, H * .7, [[0, '#3aa6c8'], [.55, '#8fd6c0'], [1, '#c8ecb0']]); c.fillRect(0, 0, W, H);
+    lightRays(c, W, H, W * (.42 + R() * .16), -H * .1, 6, '#fffbd0', .14, R);
+    const base = H * .62; for (let i = 0; i < 9; i++) roundTree(c, W * (i / 8) + (R() - .5) * W * .05, base - R() * H * .05, H * (.45 + R() * .25), '#4b3a52', mix('#2d8a3c', '#1f6a46', R()), '#6fcf4e', R);
+    c.fillStyle = vgrad(c, base - H * .05, base + H * .35, [[0, '#4dbb3a'], [1, '#2f8f2c']]); c.fillRect(0, base - H * .04, W, H);
+    for (let i = 0; i < 4; i++) rockShape(c, W * (.15 + i * .22 + R() * .08), base + H * (.05 + R() * .05), H * (.18 + R() * .1), H * (.14 + R() * .08), '#5d5a86', '#8a86b8', R);
+    c.fillStyle = vgrad(c, base + H * .1, H, [[0, '#d9e870'], [1, '#7fc23a']]); c.beginPath(); c.moveTo(W * .05, H); c.bezierCurveTo(W * .3, base + H * .12, W * .55, base + H * .05, W * .62, base + H * .2); c.bezierCurveTo(W * .66, base + H * .3, W * .6, H, W * .6, H); c.closePath(); c.fill();
+    c.fillStyle = '#e9c27c'; c.beginPath(); c.moveTo(W * .4, H); c.bezierCurveTo(W * .43, base + H * .28, W * .5, base + H * .16, W * .57, base + H * .14); c.lineTo(W * .6, base + H * .17); c.bezierCurveTo(W * .55, base + H * .26, W * .52, base + H * .4, W * .55, H); c.fill();
+    flowers(c, 0, W, base + H * .12, H * .95, 70, ['#ff9a3c', '#ffd23c', '#ff6a5a'], 3 * u, R); grassBlades(c, 0, W, H * .86, 40 * u, 90, ['#3a9a2e', '#5cc23a', '#2d7a2c'], R);
+    const bx = [[-.04, .12], [.88, 1.04]]; bx.forEach(([a, b], k) => { const cx = W * (a + b) / 2, tw = W * (b - a) * 1.1; c.fillStyle = '#4a2f3c'; c.beginPath(); c.moveTo(cx - tw * .5, H); c.quadraticCurveTo(cx - tw * .3, H * .5, cx - tw * .14, H * .1); c.lineTo(cx + tw * .16, H * .1); c.quadraticCurveTo(cx + tw * .35, H * .5, cx + tw * .52, H); c.fill(); c.fillStyle = '#d2692e'; c.beginPath(); c.moveTo(cx + (k ? -tw * .5 : tw * .1), H); c.quadraticCurveTo(cx + (k ? -tw * .3 : tw * .2), H * .5, cx + (k ? -tw * .14 : tw * .16), H * .1); c.lineTo(cx + (k ? -tw * .02 : tw * .08), H * .1); c.quadraticCurveTo(cx + (k ? -tw * .2 : tw * .12), H * .5, cx + (k ? -tw * .35 : tw * .2), H); c.fill(); c.fillStyle = '#17331f'; for (let i = 0; i < 12; i++) { blobPath(c, cx + (R() - .5) * W * .3, H * (.02 + R() * .12), H * (.1 + R() * .08), R, 8, .2); c.fill(); } });
+    c.fillStyle = '#12281f'; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += W / 40) c.lineTo(x, H - H * (.03 + R() * .08)); c.lineTo(W, H); c.fill();
+  },
+  neon(c, W, H, R) {
+    const u = H / 720; c.fillStyle = vgrad(c, 0, H, [[0, '#0d2a4a'], [.5, '#1b6a88'], [1, '#2a2f6a']]); c.fillRect(0, 0, W, H);
+    const hz = H * .72, towers = [['#d8c85a', .5], ['#46b8e8', .42], ['#e06aa8', .38], ['#2fe0c8', .34]];
+    towers.forEach(([col, hh], i) => { const w = W * (.07 + R() * .04), x = W * (.36 + i * .07 + R() * .03), y = hz - H * hh; c.fillStyle = mix(col, '#10304e', .45); c.fillRect(x, y, w, hz - y); c.fillStyle = col; for (let yy = y + 8 * u; yy < hz - 20 * u; yy += 14 * u) for (let xx = x + 6 * u; xx < x + w - 6 * u; xx += 12 * u) if (R() > .3) c.fillRect(xx, yy, 6 * u, 8 * u); });
+    const side = (x0, w, col, hi, left) => { c.fillStyle = col; c.fillRect(x0, H * .08, w, hz - H * .08 + H * .06); c.fillStyle = hi; for (let y = H * .14; y < hz - H * .1; y += H * .1) for (let x = x0 + w * .08; x < x0 + w * .9; x += w * .28) { c.fillStyle = R() > .45 ? '#f6d890' : '#30466a'; c.fillRect(x, y, w * .16, H * .06); } };
+    side(0, W * .3, '#7a3a38', '#f6d890', true); side(W * .7, W * .3, '#5a3a78', '#f6d890', false);
+    c.fillStyle = vgrad(c, hz, H, [[0, '#2a2a5a'], [1, '#4a3a78']]); c.fillRect(0, hz, W, H - hz);
+    c.fillStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < 8; i++) c.fillRect(W * (.38 + i * .035), hz + H * .02 + i * H * .03, W * .02, H * .01);
+    const neon = (x, y, w, h, col, text, rot = 0) => { c.save(); c.translate(x, y); c.rotate(rot); c.shadowColor = col; c.shadowBlur = 28 * u; c.fillStyle = mix(col, '#06101e', .7); c.fillRect(0, 0, w, h); c.shadowBlur = 0; c.strokeStyle = col; c.lineWidth = 3 * u; c.shadowColor = col; c.shadowBlur = 16 * u; c.strokeRect(3 * u, 3 * u, w - 6 * u, h - 6 * u); c.fillStyle = '#fff'; c.font = `800 ${h * .48}px Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; if (w > h * 1.4) c.fillText(text, w / 2, h / 2 + h * .03); else { c.font = `800 ${w * .62}px Arial, sans-serif`; text.split('').forEach((ch, i) => c.fillText(ch, w / 2, h * (.2 + i * .3))); } c.restore(); };
+    const words = ['HOTEL', 'OPEN', 'RAMEN', 'GAMES', 'CAFE', 'BAR', 'BOOKS', 'SALE', 'TECH', 'PIZZA'], cols = ['#38b6ff', '#ff4fa0', '#ffb030', '#3affb0', '#c06aff'], pick = () => words.splice(Math.floor(R() * words.length), 1)[0];
+    neon(W * .03, H * .16, W * .16, H * .1, cols[0], pick()); neon(W * .2, H * .34, W * .08, H * .07, cols[2], pick()); neon(W * .74, H * .2, W * .15, H * .11, cols[1], pick()); neon(W * .72, H * .45, W * .2, H * .09, cols[3], pick()); neon(W * .315, H * .27, W * .04, H * .2, cols[4], 'BAR');
+    c.fillStyle = '#3a1e30'; c.fillRect(0, hz - H * .12, W * .3, H * .12); c.fillStyle = '#ffb070'; c.fillRect(W * .02, hz - H * .1, W * .26, H * .08); c.fillStyle = '#1c1a3a'; c.fillRect(W * .72, hz - H * .1, W * .28, H * .1); c.fillStyle = '#ff7a8a'; c.fillRect(W * .74, hz - H * .08, W * .24, H * .06);
+    c.save(); c.globalCompositeOperation = 'screen'; [[W * .24, hz - H * .04, '#ff9a50'], [W * .86, hz - H * .04, '#ff5a9a'], [W * .5, hz - H * .12, '#40d8ff']].forEach(([x, y, col]) => { const g = c.createRadialGradient(x, y, 0, x, y, H * .3); g.addColorStop(0, col + '88'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(x - H * .3, y - H * .3, H * .6, H * .6); }); c.restore();
+    for (let i = 0; i < 9; i++) { const x = W * (.3 + R() * .4), s = H * (.07 + R() * .06), y = hz + R() * H * .12; drawCast(c, x, y + s * 1.1, s * 1.1, 1000 + i + Math.floor(R() * 99), { bg: true, shade: .45 }); }
+  },
+  town(c, W, H, R, o) {
+    const u = H / 720; c.fillStyle = vgrad(c, 0, H * .6, [[0, '#4aa0e8'], [.7, '#9ad0f0'], [1, '#f6e8c8']]); c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) cloudShape(c, W * R(), H * (.06 + R() * .28), H * (.08 + R() * .08), '#fff');
+    const hz = H * .5; c.fillStyle = '#e8c88c'; c.fillRect(0, hz - H * .02, W, H * .04);
+    for (let i = 0; i < 7; i++) { const w = W * (.08 + R() * .05), hh = H * (.12 + R() * .1), x = i / 7 * W + R() * W * .04; c.fillStyle = ['#f2dcb0', '#e6b890', '#d8e0c8', '#f0c8a0'][Math.floor(R() * 4)]; c.fillRect(x, hz - hh, w, hh); c.fillStyle = '#d2562e'; c.beginPath(); c.moveTo(x - w * .06, hz - hh); c.lineTo(x + w / 2, hz - hh - w * .32); c.lineTo(x + w * 1.06, hz - hh); c.fill(); c.fillStyle = '#4a6a9a'; c.fillRect(x + w * .18, hz - hh * .75, w * .16, hh * .3); c.fillRect(x + w * .62, hz - hh * .75, w * .16, hh * .3); }
+    c.fillStyle = vgrad(c, hz, H, [[0, '#cdbfa6'], [1, '#e9dcc2']]); c.fillRect(0, hz, W, H - hz);
+    const NR = 34; for (let r = 0; r < NR; r++) { const y = hz + (H - hz) * Math.pow(r / NR, 1.9), y2 = hz + (H - hz) * Math.pow((r + 1) / NR, 1.9), rh = y2 - y, sw = Math.max(5 * u, rh * 2.1); for (let x = -(R() * sw); x < W; x += sw * (.8 + R() * .4)) { const ww = sw * (.8 + R() * .3); c.fillStyle = mix('#d6c6a4', R() > .5 ? '#b0a080' : '#efe2c4', R() * .8); c.beginPath(); c.roundRect(x + 1, y + 1, ww - 2, rh - 1.5, rh * .35); c.fill(); c.fillStyle = 'rgba(255,255,240,.28)'; c.fillRect(x + ww * .15, y + 1, ww * .5, Math.max(1, rh * .1)); } }
+    c.fillStyle = 'rgba(70,60,50,.22)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(W * (.15 + i * .24), H * .93, W * .1, H * .02, 0, 0, Math.PI * 2); c.fill(); }
+    if (!(o && o.noCast)) for (let i = 0; i < 3; i++) drawCast(c, W * (.2 + R() * .6), hz + H * (.18 + R() * .1), H * .22, 2000 + i + Math.floor(R() * 99), { bg: true, shade: .12 });
+  },
+  room(c, W, H, R) {
+    const u = H / 720, fl = H * .72, pal = [['#f2b630', '#2f8f7a'], ['#e8869a', '#4a6ab8'], ['#7ac0a0', '#c85a3a']][Math.floor(R() * 3)];
+    c.fillStyle = pal[0]; c.fillRect(0, 0, W, fl); c.fillStyle = pal[1]; c.fillRect(0, fl - H * .24, W, H * .24); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, fl - H * .245, W, H * .012);
+    c.fillStyle = 'rgba(0,0,0,.08)'; for (let x = 0; x < W; x += W / 12) c.fillRect(x, 0, W / 24, fl - H * .24);
+    c.fillStyle = vgrad(c, fl, H, [[0, '#d8742e'], [1, '#a04a22']]); c.fillRect(0, fl, W, H - fl); c.strokeStyle = 'rgba(70,30,10,.3)'; c.lineWidth = 2 * u; for (let i = 1; i < 10; i++) { c.beginPath(); c.moveTo(W / 2 + (i - 5) * W * .02, fl); c.lineTo(W / 2 + (i - 5) * W * .28, H); c.stroke(); } for (let r = 1; r < 5; r++) { const y = fl + (H - fl) * Math.pow(r / 5, 1.6); c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    const wx = W * (.12 + R() * .1), ww = W * .22, wy = H * .12, wh = H * .34; c.fillStyle = '#f4f0e6'; c.fillRect(wx - 10 * u, wy - 10 * u, ww + 20 * u, wh + 20 * u); c.fillStyle = vgrad(c, wy, wy + wh, [[0, '#5ab0f0'], [1, '#c8e8f8']]); c.fillRect(wx, wy, ww, wh); cloudShape(c, wx + ww * .35, wy + wh * .3, wh * .2, '#fff'); c.fillStyle = '#6ab45a'; c.beginPath(); c.moveTo(wx, wy + wh); c.quadraticCurveTo(wx + ww * .4, wy + wh * .6, wx + ww, wy + wh * .8); c.lineTo(wx + ww, wy + wh); c.fill(); c.fillStyle = '#f4f0e6'; c.fillRect(wx + ww / 2 - 4 * u, wy, 8 * u, wh);
+    const cx = W * (.62 + R() * .1), cy = H * .22; c.fillStyle = '#f4f0e6'; c.beginPath(); c.arc(cx, cy, H * .07, 0, Math.PI * 2); c.fill(); c.strokeStyle = INK; c.lineWidth = 3 * u; c.stroke(); c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy - H * .05); c.moveTo(cx, cy); c.lineTo(cx + H * .035, cy + H * .01); c.stroke();
+    const sx = W * .55, sy = H * .36; c.fillStyle = '#8a5a3a'; c.fillRect(sx, sy, W * .3, H * .025); c.fillRect(sx, sy + H * .17, W * .3, H * .025); ['#e8483a', '#3a8ae8', '#f2c630', '#4aba6a'].forEach((col, i) => { c.fillStyle = col; c.fillRect(sx + W * (.02 + i * .07), sy - H * .1, W * .055, H * .1); c.fillRect(sx + W * (.02 + i * .07), sy + H * .075, W * .055, H * .095); });
+    c.fillStyle = '#e8483a'; c.beginPath(); c.ellipse(W * .5, H * .88, W * .22, H * .06, 0, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5 * u; c.beginPath(); c.ellipse(W * .5, H * .88, W * .16, H * .04, 0, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = '#4aa34a'; for (let i = 0; i < 6; i++) { blobPath(c, W * .93 + (R() - .5) * W * .04, fl - H * (.08 + i * .028), H * .035, R, 7, .2); c.fill(); } c.fillStyle = '#b86a3a'; c.fillRect(W * .915, fl - H * .06, W * .03, H * .06);
+    c.save(); c.globalCompositeOperation = 'screen'; c.fillStyle = 'rgba(255,230,160,.18)'; c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + ww, wy); c.lineTo(wx + ww + W * .3, H); c.lineTo(wx + W * .1, H); c.fill(); c.restore();
+  },
+  desert(c, W, H, R) {
+    const u = H / 720; c.fillStyle = vgrad(c, 0, H * .6, [[0, '#f2a050'], [.5, '#f8d090'], [1, '#fdf0c8']]); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#fff5c8'; c.beginPath(); c.arc(W * (.25 + R() * .5), H * .26, H * .1, 0, Math.PI * 2); c.fill();
+    const layers = [['#e8a05a', .5, .08], ['#dc8a48', .6, .1], ['#c8703c', .72, .12], ['#a85830', .86, .12]]; layers.forEach(([col, y, amp], k) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, H); let ph = R() * 6; for (let x = 0; x <= W; x += W / 60) c.lineTo(x, H * y - Math.sin(x / W * 3.4 + ph) * H * amp * (.6 + .4 * Math.sin(x / W * 7 + k))); c.lineTo(W, H); c.fill(); c.fillStyle = 'rgba(255,230,180,.22)'; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += W / 60) c.lineTo(x, H * y - Math.sin(x / W * 3.4 + ph) * H * amp * (.6 + .4 * Math.sin(x / W * 7 + k)) + H * .02); c.lineTo(W, H); c.fill(); });
+    const cactus = (x, y, h) => { c.fillStyle = '#3a7a4a'; const w = h * .14; [[0, 0, w, h], [-h * .2, h * .35, w * .8, h * .35], [h * .2, h * .5, w * .8, h * .3]].forEach(([dx, dy, ww, hh]) => { c.beginPath(); c.roundRect(x + dx - ww / 2, y - dy - hh, ww, hh, ww / 2); c.fill(); }); c.fillRect(x - h * .2, y - h * .35 - w * .6, h * .2, w * .8); c.fillRect(x, y - h * .5 - w * .5, h * .2, w * .8); }; cactus(W * .12, H * .86, H * .3); cactus(W * .88, H * .9, H * .22);
+  },
+  sea(c, W, H, R) {
+    const u = H / 720, hz = H * .5; c.fillStyle = vgrad(c, 0, hz, [[0, '#2a5ab0'], [.5, '#e870a0'], [1, '#ffc880']]); c.fillRect(0, 0, W, hz);
+    const sx = W * (.3 + R() * .4); c.fillStyle = '#fff0b8'; c.beginPath(); c.arc(sx, hz - H * .04, H * .09, 0, Math.PI * 2); c.fill(); cloudShape(c, W * .2, H * .18, H * .07, 'rgba(255,200,220,.8)'); cloudShape(c, W * .75, H * .26, H * .06, 'rgba(255,200,220,.7)');
+    c.fillStyle = vgrad(c, hz, H, [[0, '#f0a070'], [.15, '#3a78c8'], [1, '#12306a']]); c.fillRect(0, hz, W, H - hz);
+    c.fillStyle = 'rgba(255,240,200,.7)'; for (let i = 0; i < 40; i++) { const y = hz + Math.pow(R(), 1.5) * (H - hz), w = (W * .03) * (1 + (y - hz) / (H - hz) * 3); c.fillRect(sx + (R() - .5) * W * .3 * (1 + (y - hz) / H), y, w, 2 * u); }
+    c.fillStyle = '#17303f'; c.beginPath(); c.ellipse(W * .85, hz + H * .02, W * .14, H * .07, 0, Math.PI, 0); c.fill(); for (let i = 0; i < 3; i++) { const px = W * (.8 + i * .05); c.strokeStyle = '#17303f'; c.lineWidth = 5 * u; c.beginPath(); c.moveTo(px, hz); c.quadraticCurveTo(px + 10 * u, hz - H * .1, px + (i - 1) * 20 * u, hz - H * .15); c.stroke(); c.fillStyle = '#1e4a3a'; for (let k = 0; k < 5; k++) { c.beginPath(); c.ellipse(px + (i - 1) * 20 * u + Math.cos(k * 1.3) * 22 * u, hz - H * .15 + Math.sin(k * 1.3) * 8 * u, 24 * u, 6 * u, k * 1.3, 0, Math.PI * 2); c.fill(); } }
+    c.fillStyle = '#f2e0b0'; c.beginPath(); c.moveTo(0, H); c.quadraticCurveTo(W * .4, H * .78, W, H * .92); c.lineTo(W, H); c.fill();
+  },
+  mountains(c, W, H, R) {
+    const u = H / 720; c.fillStyle = vgrad(c, 0, H * .7, [[0, '#4a78d8'], [.7, '#b8d8f0'], [1, '#f8ecd0']]); c.fillRect(0, 0, W, H); cloudShape(c, W * .2, H * .15, H * .06, '#fff'); cloudShape(c, W * .7, H * .22, H * .05, '#fff');
+    const ridge = (y, amp, col, snow, k) => { const pts = []; let x = -W * .05; while (x < W * 1.05) { pts.push([x, H * y - R() * H * amp - (k === 0 ? Math.sin(x / W * 3) * H * .05 : 0)]); x += W * (.08 + R() * .1); } c.fillStyle = col; c.beginPath(); c.moveTo(-W * .05, H); pts.forEach(p => c.lineTo(p[0], p[1])); c.lineTo(W * 1.05, H); c.fill(); if (snow) pts.forEach((p, i) => { if (p[1] < H * (y - amp * .55)) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(p[0] - W * .035, p[1] + H * .06); c.lineTo(p[0], p[1]); c.lineTo(p[0] + W * .035, p[1] + H * .06); c.lineTo(p[0] + W * .015, p[1] + H * .045); c.lineTo(p[0], p[1] + H * .07); c.lineTo(p[0] - W * .015, p[1] + H * .045); c.fill(); } }); };
+    ridge(.5, .22, '#7a8ac8', true, 0); ridge(.62, .14, '#5a6aa8', true, 1); ridge(.74, .08, '#3a5a88', false, 2);
+    c.fillStyle = vgrad(c, H * .78, H, [[0, '#4a9ac8'], [1, '#2a5a98']]); c.fillRect(0, H * .8, W, H * .2); c.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 14; i++) c.fillRect(R() * W, H * (.82 + R() * .15), W * .06, 2 * u);
+    for (let i = 0; i < 16; i++) pineTree(c, W * R() * 1.0, H * (.78 + R() * .08), H * (.12 + R() * .12), mix('#1f5a3a', '#2f7a4a', R()), '#4aa060', R); for (let i = 0; i < 6; i++) pineTree(c, W * (i < 3 ? R() * .2 : .8 + R() * .2), H * (1 + R() * .05), H * (.4 + R() * .15), '#143a2a', '#2a6a44', R);
+  },
+  space(c, W, H, R) {
+    const u = H / 720; c.fillStyle = vgrad(c, 0, H, [[0, '#0a0a28'], [.6, '#2a1a58'], [1, '#4a2a78']]); c.fillRect(0, 0, W, H);
+    c.save(); c.globalCompositeOperation = 'screen'; [['#ff4a9a', .2, .3], ['#3ab0ff', .7, .65]].forEach(([col, x, y]) => { const g = c.createRadialGradient(W * x, H * y, 0, W * x, H * y, H * .6); g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(0, 0, W, H); }); c.restore();
+    for (let i = 0; i < 220; i++) { c.fillStyle = `rgba(255,255,255,${.3 + R() * .7})`; const s = (.5 + R() * 1.8) * u; c.fillRect(R() * W, R() * H, s, s); }
+    const px = W * (.62 + R() * .2), py = H * (.4 + R() * .15), pr = H * .2; const g = c.createRadialGradient(px - pr * .3, py - pr * .3, pr * .1, px, py, pr); g.addColorStop(0, '#ffd09a'); g.addColorStop(.6, '#e8704a'); g.addColorStop(1, '#8a2a5a'); c.fillStyle = g; c.beginPath(); c.arc(px, py, pr, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255,230,190,.75)'; c.lineWidth = pr * .12; c.beginPath(); c.ellipse(px, py, pr * 1.7, pr * .4, -.3, Math.PI, Math.PI * 2); c.stroke(); c.beginPath(); c.ellipse(px, py, pr * 1.7, pr * .4, -.3, 0, Math.PI); c.stroke();
+    c.fillStyle = '#c8d0e8'; c.beginPath(); c.arc(W * .15, H * .25, H * .06, 0, Math.PI * 2); c.fill(); c.fillStyle = '#9aa4c8'; [[-.015, -.01, .014], [.02, .015, .01]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(W * .15 + dx * H, H * .25 + dy * H, r * H, 0, Math.PI * 2); c.fill(); });
+  },
+  board(c, W, H, R, o) {
+    SCENES.town(c, W, H, R, { noCast: true }); const u = H / 720, bw = Math.min(W * .52, H * .62), bh = bw * .72, bx = W * (o && o.side === 'L' ? .66 : .34) - bw / 2, by = H * .1;
+    c.fillStyle = '#6a3a1e'; c.fillRect(bx + bw * .1, by + bh, 10 * u, H * .38); c.fillRect(bx + bw * .9 - 10 * u, by + bh, 10 * u, H * .38);
+    c.fillStyle = '#9a5a2a'; c.beginPath(); c.roundRect(bx - 14 * u, by - 14 * u, bw + 28 * u, bh + 28 * u, 10 * u); c.fill(); c.fillStyle = '#7a4420'; c.beginPath(); c.roundRect(bx - 4 * u, by - 4 * u, bw + 8 * u, bh + 8 * u, 6 * u); c.fill();
+    c.fillStyle = vgrad(c, by, by + bh, [[0, '#1f5a46'], [1, '#164a38']]); c.fillRect(bx, by, bw, bh); c.fillStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.ellipse(bx + bw * .4, by + bh * .4, bw * .35, bh * .2, -.2, 0, Math.PI * 2); c.fill();
+    const text = String((o && o.text) || '').trim(); c.fillStyle = '#f6f2d8'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${bh * .13}px "Caveat", "Comic Sans MS", "Segoe Print", cursive`;
+    const words = text.split(/\s+/).filter(Boolean).slice(0, 8), lines = []; let cur = ''; words.forEach(w => { if ((cur + ' ' + w).trim().length > 14 && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) lines.push(cur);
+    const ls = lines.slice(0, 3); ls.forEach((l, i) => c.fillText(l, bx + bw / 2, by + bh * (.22 + i * .17) + (3 - ls.length) * bh * .06));
+    c.strokeStyle = '#ffd84a'; c.lineWidth = 5 * u; c.lineCap = 'round'; c.beginPath(); const up = !/\b(fall|drop|decline|less|lose|down|poor|cut)\b/i.test(text); const y0 = by + bh * (up ? .9 : .66), y1 = by + bh * (up ? .66 : .9); c.moveTo(bx + bw * .15, y0); c.lineTo(bx + bw * .35, y0 - (y0 - y1) * .3); c.lineTo(bx + bw * .5, y0 - (y0 - y1) * .15); c.lineTo(bx + bw * .85, y1); c.stroke(); c.beginPath(); const ax = bx + bw * .85, ay = y1, d = up ? 1 : -1; c.moveTo(ax - 18 * u, ay + 4 * u * d + (up ? 8 * u : -8 * u)); c.lineTo(ax, ay); c.lineTo(ax - 4 * u, ay + (up ? 18 * u : -18 * u)); c.stroke();
+  }
+};
+const SCENE_NAMES = { forest: 'Forest clearing', neon: 'Neon street at night', town: 'Cobblestone town', room: 'Cosy room', desert: 'Desert dunes', sea: 'Sunset sea', mountains: 'Mountains', space: 'Space', board: 'Chalkboard' };
+const SCENE_WORDS = {
+  board: 'explain explains explained chart graph number numbers percent percentage data compare versus difference why how formula math calculate statistics steps rule rules price prices rise rises growth grow sales profit loss increase decrease million billion',
+  neon: 'city cities urban night tech technology digital future neon street japan tokyo cyber nightlife traffic car cars shop shops store stores crowd internet phone phones robot ai computer',
+  forest: 'tree trees forest woods nature animal animals wildlife jungle plant plants leaf leaves garden park mushroom bird birds bear bees insect insects flower flowers',
+  town: 'town village history medieval europe market money rich poor economy trade farm farmer farmers king kingdom empire war people crowd chicken chickens bank',
+  room: 'home house family kid kids child children school study sleep bed relax life habit habits health brain mind learn learning student students baby',
+  desert: 'desert sahara sand dune dunes hot dry africa egypt camel pyramid',
+  sea: 'sea ocean beach island water fish ship boat sail coast whale waves shark dolphin',
+  mountains: 'mountain mountains hill hills snow ice glacier climb peak alps everest volcano cold winter',
+  space: 'space planet planets star stars moon sun galaxy universe nasa rocket astronaut mars orbit satellite'
+};
+const SCENE_ORDER = ['town', 'forest', 'room', 'neon', 'mountains', 'sea'];
+function storyScene(text, used) {
+  const words = new Set((String(text).toLowerCase().match(/[a-z]+/g) || [])); let best = null, bs = 0;
+  Object.entries(SCENE_WORDS).forEach(([k, ws]) => { let n = 0; ws.split(' ').forEach(w => { if (words.has(w)) n++; }); n -= (used && used[k] || 0) * .3; if (n > bs) { bs = n; best = k; } });
+  if (best) return best;
+  const last = used && used.__last; return SCENE_ORDER.find((k, i) => k !== last && (!used || !(used[k] > Math.min(...SCENE_ORDER.map(x => used[x] || 0))))) || SCENE_ORDER[0];
+}
+function paintScene(kind, W, H, seed, opt) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'), R = rng(seed);
+  (SCENES[kind] || SCENES.town)(c, W, H, R, opt || {}); finishArt(c, W, H, R, { vig: kind === 'neon' || kind === 'space' ? .3 : .22 }); return cv;
+}
+/* people in the host's style: flat colours, dark teal outline, fluffy two-tone hair, high collar, geometric jacket panel */
+const CAST_SKIN = ['#805040', '#a86a48', '#d8a07a', '#f0c8a0', '#5a3828'];
+const CAST_HAIR = [['#5090a0', '#c0e0d0'], ['#c04a78', '#f4b8c8'], ['#e0902e', '#f8d878'], ['#6a4ab0', '#c8b8f0'], ['#3a9a58', '#b8e8a0'], ['#2a2a3a', '#6a6a8a']];
+const CAST_JACKET = [['#204850', '#b09030'], ['#1e3a78', '#e8803a'], ['#7a2a48', '#f0d8b0'], ['#2a6a58', '#f0b0c0'], ['#4a3a78', '#78d0c8']];
+function drawCast(c, x, base, h, seed, o) {
+  o = o || {}; const R = rng(seed), skin = CAST_SKIN[Math.floor(R() * CAST_SKIN.length)], [h1, h2] = CAST_HAIR[Math.floor(R() * CAST_HAIR.length)], [j1, j2] = CAST_JACKET[Math.floor(R() * CAST_JACKET.length)], pat = Math.floor(R() * 3), acc = Math.floor(R() * 3), eyes = R() > .5, flip = o.flip ? -1 : 1;
+  const t = o.t || 0, talk = o.talk || 0, bob = Math.sin(t * 5.2 + seed) * h * .012 * (.3 + talk * 1.4), sway = Math.sin(t * 1.6 + seed) * .025, sh = o.shade || 0, lw = Math.max(1.5, h * .018);
+  const col = k => sh ? mix(k, '#10203a', sh) : k;
+  c.save(); c.translate(x, base); c.scale(flip, 1); c.translate(0, bob); c.rotate(sway); c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = o.bg ? col(INK) : INK; c.lineWidth = lw;
+  const path = fn => { c.beginPath(); fn(); }, fs = (fill) => { c.fillStyle = col(fill); c.fill(); c.stroke(); };
+  path(() => c.roundRect(-h * .13, -h * .34, h * .1, h * .34, h * .03)); fs('#102028'); path(() => c.roundRect(h * .03, -h * .34, h * .1, h * .34, h * .03)); fs('#102028');
+  path(() => { c.moveTo(-h * .21, -h * .3); c.quadraticCurveTo(-h * .24, -h * .62, -h * .14, -h * .72); c.lineTo(h * .14, -h * .72); c.quadraticCurveTo(h * .24, -h * .62, h * .21, -h * .3); c.closePath(); }); fs(j1);
+  c.save(); c.clip(); c.fillStyle = col(j2); c.beginPath(); if (pat === 0) { c.moveTo(-h * .12, -h * .34); c.lineTo(0, -h * .66); c.lineTo(h * .12, -h * .34); } else if (pat === 1) { c.rect(-h * .3, -h * .5, h * .6, h * .1); } else { c.moveTo(-h * .3, -h * .36); c.lineTo(h * .3, -h * .6); c.lineTo(h * .3, -h * .46); c.lineTo(-h * .3, -h * .22); } c.fill(); c.restore();
+  path(() => { c.moveTo(-h * .21, -h * .3); c.quadraticCurveTo(-h * .24, -h * .62, -h * .14, -h * .72); c.lineTo(h * .14, -h * .72); c.quadraticCurveTo(h * .24, -h * .62, h * .21, -h * .3); c.closePath(); }); c.stroke();
+  path(() => c.roundRect(-h * .11, -h * .78, h * .22, h * .1, h * .04)); fs(mix(j1, '#ffffff', .08));
+  const wave = Math.sin(t * 4 + seed) * .25 * (.4 + talk);
+  c.save(); c.translate(-h * .2, -h * .62); c.rotate(-.9 + wave); path(() => c.roundRect(-h * .04, 0, h * .08, h * .22, h * .04)); fs(j1); path(() => c.ellipse(0, h * .25, h * .07, h * .06, 0, 0, Math.PI * 2)); fs(skin); c.restore();
+  c.save(); c.translate(h * .2, -h * .62); c.rotate(.15); path(() => c.roundRect(-h * .04, 0, h * .08, h * .26, h * .04)); fs(j1); path(() => c.ellipse(0, h * .27, h * .06, h * .05, 0, 0, Math.PI * 2)); fs(skin); c.restore();
+  const hy = -h * .9; path(() => c.ellipse(0, hy, h * .165, h * .15, 0, 0, Math.PI * 2)); fs(skin);
+  const HR = rng(seed + 7), circles = []; for (let i = 0; i < 9; i++) { const ang = Math.PI * (1.02 + i / 8 * .96); circles.push([Math.cos(ang) * h * .135, hy + Math.sin(ang) * h * .115, h * (.072 + HR() * .03), i < 5 ? h1 : h2]); }
+  circles.push([-h * .08, hy - h * .07, h * .085, h1], [h * .02, hy - h * .09, h * .095, h2], [h * .1, hy - h * .06, h * .075, h2], [-h * .13, hy - h * .02, h * .06, h1]);
+  c.fillStyle = col(INK); circles.forEach(([x0, y0, r]) => { c.beginPath(); c.arc(x0, y0, r + lw * .9, 0, Math.PI * 2); c.fill(); }); circles.forEach(([x0, y0, r, k]) => { c.fillStyle = col(k); c.beginPath(); c.arc(x0, y0, r, 0, Math.PI * 2); c.fill(); });
+  c.fillStyle = col(mix(h2, '#ffffff', .35)); circles.slice(0, 11).forEach(([x0, y0, r], i) => { if (i % 3 === 0) { c.beginPath(); c.arc(x0 - r * .25, y0 - r * .3, r * .22, 0, Math.PI * 2); c.fill(); } });
+  const mo = h * .012 + talk * h * .022 * (.5 + .5 * Math.sin(t * 14)); if (eyes) { c.fillStyle = col(INK); [-1, 1].forEach(s => { c.beginPath(); c.ellipse(s * h * .06, hy + h * .035, h * .011, h * .016, 0, 0, Math.PI * 2); c.fill(); }); }
+  c.fillStyle = col(INK); c.beginPath(); c.ellipse(h * .01, hy + h * .095, h * .038, mo, 0, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = col(INK); c.lineWidth = lw * .8;
+  if (acc === 0) { [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * h * .06, hy - h * .17); c.quadraticCurveTo(s * h * .1, hy - h * .3, s * h * .2, hy - h * .34); c.stroke(); }); }
+  else if (acc === 2) { c.lineWidth = lw; path(() => c.roundRect(-h * .2, hy - h * .05, h * .06, h * .11, h * .03)); fs('#102028'); path(() => c.roundRect(h * .14, hy - h * .05, h * .06, h * .11, h * .03)); fs('#102028'); }
+  c.restore();
+}
+/* the host: the character you supplied, with a soft idle bounce that follows the voice */
+const Host = { img: null, loading: null, env: new WeakMap() };
+function loadHost() { if (Host.img || Host.loading) return Host.loading; Host.loading = loadStock().then(d => new Promise((res, rej) => { const im = new Image(); im.onload = () => { Host.img = im; res(im); }; im.onerror = rej; im.src = d.host; })).catch(() => { Host.loading = null; }); return Host.loading; }
+function envelope(buf) {
+  let e = Host.env.get(buf); if (e) return e; const d = buf.getChannelData(0), step = Math.round(buf.sampleRate * .04); e = new Float32Array(Math.ceil(d.length / step)); let mx = 1e-6;
+  for (let i = 0; i < e.length; i++) { let s = 0, n = 0; for (let k = i * step; k < Math.min(d.length, (i + 1) * step); k += 8) { s += d[k] * d[k]; n++; } e[i] = Math.sqrt(s / Math.max(1, n)); if (e[i] > mx) mx = e[i]; } for (let i = 0; i < e.length; i++) e[i] = Math.min(1, e[i] / mx * 1.4);
+  Host.env.set(buf, e); return e;
+}
+function talkAt(sh, lt) { if (!sh.audio) return .35 + .2 * Math.sin(lt * 3); const e = envelope(sh.audio), i = Math.floor((lt - VLEAD) / .04); return i < 0 || i >= e.length ? 0 : e[i]; }
+function drawCharacters(sh, lt) {
+  const spring = x => { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3) * Math.cos(x * Math.PI * 2.2); };
+  (sh.cast || []).forEach((m, i) => { const e = spring((lt - .15 - i * .1) / .5); if (e <= 0) return; const h = H * (m.s || .4) * (W > H ? .78 : .55); drawCast(ctx, W * m.x, H * 1.0 + h * (1 - e) * .6 + (m.dy || 0) * H, h, m.seed, { t: lt, talk: 0, flip: m.x > .5 }); });
+  if (sh.host && S.hostOn !== false && Host.img) {
+    const im = Host.img, side = sh.host === 'R' ? 1 : -1, e = spring((lt - .05) / .55), talk = talkAt(sh, lt), hh = H * (W > H ? .6 : .3), ww = hh * im.width / im.height;
+    const cx = W * (W > H ? (side > 0 ? .8 : .2) : (side > 0 ? .83 : .17)), bob = Math.sin(lt * 5.2) * hh * .008 * (.3 + talk * 1.6), rot = Math.sin(lt * 1.7) * .018 + talk * Math.sin(lt * 9) * .012, sq = 1 + talk * .018;
+    ctx.save(); ctx.translate(cx, H + hh * .02 + hh * (1 - e) * .5 + bob); ctx.rotate(rot); ctx.scale(side * sq, 1 / sq); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = hh * .05; ctx.shadowOffsetY = hh * .01; ctx.drawImage(im, -ww / 2, -hh, ww, hh); ctx.restore();
+  }
+}
+
+/* ---------- storybook art: controls, painting and the host in every shot ---------- */
+const PEOPLE = new Set('people crowd crowds friends friend team teams family families kids kid children child farmers farmer workers worker students student doctor doctors teacher teachers king kings man men woman women person persons everyone citizens customers customer players player fans audience villagers neighbors neighbours boys girls parents workers soldiers traders merchants'.split(' '));
+function peopleIn(text) { let n = 0; (String(text).toLowerCase().match(/[a-z]+/g) || []).forEach(w => { if (PEOPLE.has(w)) n++; }); return n; }
+function hostSideFor(i) { const m = $('hostSide') ? $('hostSide').value : 'alt'; return m === 'left' ? 'L' : m === 'right' ? 'R' : (i % 2 ? 'R' : 'L'); }
+function makeCast(sh, n, hostSide) {
+  const land = W > H, slots = hostSide === 'L' ? [.5, .7, .88] : [.12, .3, .5], k = Math.min(land ? 3 : 2, Math.max(1, Math.round(n / 1.5))), base = hashStr(sh.id + (sh.say || ''));
+  return slots.slice(0, k).map((x, i) => ({ seed: base + i * 977, x, s: .34 + ((base >> (i + 2)) & 3) * .02, dy: 0 }));
+}
+function assignHost(shots) {
+  if (S.hostOn === false) return;
+  (shots || S.shots).forEach((sh, i0) => {
+    if (sh.host !== undefined) return; const im = S.images.find(x => x.id === sh.imgId), i = S.shots.indexOf(sh);
+    if (im && im.stock) { sh.host = ''; return; }
+    sh.host = im && im.art ? im.art.side : hostSideFor(i < 0 ? i0 : i);
+  });
+  (shots || S.shots).forEach(sh => {
+    if (sh.cast !== undefined || !sh.host) return; const im = S.images.find(x => x.id === sh.imgId), n = peopleIn((sh.say || '') + ' ' + (sh.caption || '') + ' ' + (sh.q || ''));
+    sh.cast = n && !(im && im.art && im.art.kind === 'board') ? makeCast(sh, n, sh.host) : null;
+  });
+}
+function artSize() { const long = 1280; return W >= H ? [long, Math.round(long * H / W)] : [Math.round(long * W / H), long]; }
+async function paintStory(kind, seed, text, side, nc) {
+  try { await Promise.race([document.fonts.load('700 40px Caveat'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
+  const [w, hh] = artSize(), cv = paintScene(kind, w, hh, seed, { text, side, noCast: !!nc }), blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
+  const im = await importFile(new File([blob], SCENE_NAMES[kind] + '.jpg', { type: 'image/jpeg' }));
+  im.name = SCENE_NAMES[kind]; im.art = { kind, seed, text: text || '', side: side || 'R', nc: !!nc }; S.images.push(im); return im;
+}
+function boardText(sh) { return (sh.caption || '').replace(/[.!?]+$/, '').trim() || keywords(sh.say || sh.q || '', 4); }
+/* paints a storybook scene for every shot that still has no picture */
+async function storyFill(shots) {
+  if (S.artMode === 'photos' || !$('artMode')) return 0; let n = 0; const used = {};
+  S.images = S.images.filter(i => !i.art || S.shots.some(sh => sh.imgId === i.id));
+  S.images.forEach(i => { if (i.art) used[i.art.kind] = (used[i.art.kind] || 0) + 1; });
+  for (const sh of shots) {
+    if (sh.imgId) continue; const text = [sh.say, sh.q, sh.caption].filter(Boolean).join(' '); if (!text.trim()) continue;
+    const kind = storyScene(text, used), idx = S.shots.indexOf(sh), side = sh.host || hostSideFor(idx < 0 ? n : idx);
+    used[kind] = (used[kind] || 0) + 1; used.__last = kind;
+    try { const im = await paintStory(kind, hashStr(sh.id + text) + n, kind === 'board' ? boardText(sh) : '', side, peopleIn(text) > 0); sh.imgId = im.id; sh.fit = 'fill'; if (sh.host === undefined && S.hostOn !== false) sh.host = side; n++; } catch (e) { break; }
+  }
+  assignHost(shots); return n;
+}
+function storyAfter() { if (S.artMode === 'photos') return; storyFill(S.shots).then(n => { if (n) { renderShots(); touch(); } }).catch(() => { }); }
+async function repaintShot(sh, kind) {
+  const old = S.images.find(x => x.id === sh.imgId); if (!old || !old.art) return; const a = old.art;
+  const im = await paintStory(kind || a.kind, (a.seed * 31 + 17) >>> 0, kind === 'board' || (!kind && a.kind === 'board') ? (a.text || boardText(sh)) : '', sh.host || a.side, a.nc);
+  S.shots.forEach(s => { if (s.imgId === old.id) s.imgId = im.id; }); if (!S.shots.some(s => s.imgId === old.id)) dropImage(old.id); renderShots(); touch();
+}
+function setHost(sh, v) { sh.host = v; if (sh.cast && v) sh.cast = makeCast(sh, Math.max(2, sh.cast.length * 2), v); renderShots(); touch(); }
+function initArt() {
+  const pane = $('pane-images'), kinds = Object.entries(SCENE_NAMES);
+  const box = h('details', { class: 'stockbox', id: 'artBox', open: true },
+    h('summary', {}, 'Storybook art and host ', h('span', { class: 'note', text: 'painted free, in your browser' })),
+    h('label', { for: 'artMode' }, 'Pictures for lines without a photo',
+      h('select', { id: 'artMode' }, h('option', { value: 'story', text: 'Storybook illustrations (made in the app)' }), h('option', { value: 'mix', text: 'Web photos first, storybook for the rest' }), h('option', { value: 'photos', text: 'Photos and web images only' }))),
+    h('label', { class: 'check', for: 'hostOn' }, h('input', { type: 'checkbox', id: 'hostOn', checked: true }), ' Show the host in every shot'),
+    h('label', { for: 'hostSide' }, 'Host stands on the',
+      h('select', { id: 'hostSide' }, h('option', { value: 'alt', text: 'left and right, taking turns' }), h('option', { value: 'left', text: 'left' }), h('option', { value: 'right', text: 'right' }))),
+    h('div', { class: 'row' }, h('select', { id: 'sceneKind', 'aria-label': 'Scene' }, ...kinds.map(([k, t]) => h('option', { value: k, text: t }))), h('button', { class: 'btn small', id: 'sceneAdd', type: 'button' }, 'Add scene')),
+    h('div', { class: 'row' }, h('button', { class: 'btn small', id: 'storyAll', type: 'button' }, 'Paint empty shots'), h('button', { class: 'btn small', id: 'hostAll', type: 'button' }, 'Host on every shot')),
+    h('div', { class: 'status', id: 'artStatus', role: 'status', 'aria-live': 'polite' }),
+    h('div', { class: 'note', text: 'Scenes are painted here, in a flat storybook style, so they cost nothing. The host is your character; other people in a scene are drawn in his style. Long-press a shot for Repaint scene and host options.' }));
+  const anchor = $('stockBox'); if (anchor) anchor.before(box); else pane.append(box);
+  const st = $('artStatus'), say = m => { st.textContent = m; };
+  S.artMode = 'story'; S.hostOn = true;
+  $('artMode').addEventListener('change', e => { S.artMode = e.target.value; });
+  $('hostOn').addEventListener('change', e => { S.hostOn = e.target.checked; if (S.hostOn) { loadHost(); assignHost(S.shots); } if (!applying) { renderShots(); touch(); } });
+  $('hostSide').addEventListener('change', () => { S.shots.forEach((sh, i) => { const im = S.images.find(x => x.id === sh.imgId); if (sh.host && !(im && im.art && im.art.kind === 'board')) setHostQuiet(sh, hostSideFor(i)); }); if (!applying) { renderShots(); touch(); } });
+  function setHostQuiet(sh, v) { sh.host = v; if (sh.cast) sh.cast = makeCast(sh, Math.max(2, sh.cast.length * 2), v); }
+  $('sceneAdd').addEventListener('click', async () => {
+    const b = $('sceneAdd'); b.disabled = true; say('Painting...');
+    try {
+      if (S.sample) clearSample(); loadHost(); const k = $('sceneKind').value, i = S.shots.length, side = hostSideFor(i), seed = (Date.now() & 0xffff) + i;
+      const im = await paintStory(k, seed, k === 'board' ? 'Why it works' : '', side), sh = newShot(im.id, i, { fit: 'fill' }); S.shots.push(sh); assignHost([sh]); eyeAuto(); S.t = 0; renderShots(); touch(); say('Added: ' + SCENE_NAMES[k]);
+    } catch (e) { say('Could not paint that scene.'); } finally { b.disabled = false; }
+  });
+  $('storyAll').addEventListener('click', async () => {
+    const b = $('storyAll'); b.disabled = true; say('Painting scenes...'); const keep = S.artMode; if (S.artMode === 'photos') S.artMode = 'story';
+    try { loadHost(); const n = await storyFill(S.shots); renderShots(); touch(); say(n ? `Painted ${n} scene${n === 1 ? '' : 's'}.` : 'Every shot with words already has a picture.'); } catch (e) { say('Could not paint.'); } finally { S.artMode = keep; b.disabled = false; }
+  });
+  $('hostAll').addEventListener('click', () => {
+    $('hostOn').checked = true; S.hostOn = true; loadHost();
+    S.shots.forEach((sh, i) => { const im = S.images.find(x => x.id === sh.imgId); if (im && im.stock) { sh.host = ''; return; } sh.host = im && im.art ? im.art.side : hostSideFor(i); });
+    renderShots(); touch(); say('The host is on every shot. Use a shot\'s menu to hide him on any one.');
+  });
+  loadHost();
+}
+
+function artItems(sh) {
+  const im = S.images.find(x => x.id === sh.imgId), out = [];
+  if (im && im.art) out.push({ label: 'Repaint scene', icon: ICON.copy, onSelect: () => { repaintShot(sh).then(() => toast('Scene repainted')).catch(() => toast('Could not repaint')); } });
+  if (sh.host) out.push({ label: sh.host === 'L' ? 'Host to the right' : 'Host to the left', icon: sh.host === 'L' ? ICON.right : ICON.left, onSelect: () => setHost(sh, sh.host === 'L' ? 'R' : 'L') }, { label: 'Hide host', icon: ICON.trash, onSelect: () => setHost(sh, '') });
+  else if (!(im && im.stock)) out.push({ label: 'Show host', icon: ICON.plus, onSelect: () => { S.hostOn = true; $('hostOn').checked = true; loadHost(); setHost(sh, hostSideFor(S.shots.indexOf(sh))); } });
+  return out;
+}
 function initStyle() {
   const pane = $('pane-images'), box = h('div', { class: 'paint' }, h('label', { for: 'paintKind' }, 'Paint a scene or character (free, drawn in your browser)'),
     h('div', { class: 'row' }, h('select', { id: 'paintKind' }, ...Object.entries(PAINTERS).map(([k, v]) => h('option', { value: k, text: v[0] }))), h('button', { class: 'btn', id: 'paintGo', type: 'button', onclick: () => { paintAndAdd().catch(() => toast('Could not paint that')); } }, 'Paint')));
@@ -3404,7 +3688,7 @@ initFX2();
 initStyle();
 initPro();
 initMotion();
-initEss(); initEye(); initFontPicker(); initVoices(); initStock(); initPageReader();
+initEss(); initEye(); initFontPicker(); initVoices(); initStock(); initArt(); initPageReader();
 const aiReady = aiInit();
 
 setPlayIcon(); setFormat('9:16'); loadSample(); renderShots(); touch();

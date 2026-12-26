@@ -115,3 +115,13 @@ Measured from the two videos you sent: the energetic explainer speaks about 2.6 
 - **Deep narrator**: normal speed, sentence gap 0.46 s, more warmth.
 - **Natural**: the old behaviour.
 - Studio voices speak sentence by sentence so the app controls the pauses. Voices marked "Closest" in the list (Puck, Adam) are the nearest matches. Studio voices cannot clone a real person.
+
+## Storybook art and the host
+
+Built from the pictures and videos you sent. The app now paints its own backgrounds, in a flat storybook style, for every line that has no photo, and your character is the presenter in every shot.
+
+- **Scenes** (painted in the browser, free): forest clearing, neon street at night, cobblestone town, cosy room, desert, sunset sea, mountains, space, and a chalkboard that shows a short phrase with a rising or falling arrow for number lines. The app picks one from the words in the line.
+- **Host**: the character PNG is stored as `host` inside `stock.js`. He stands on one side (alternating, or fixed in the panel), slides in at the start of every shot and bobs with the voice level. Other people in a line (crowd, farmers, family, team and so on) are drawn in his style.
+- **Controls**: Images tab, Storybook art and host panel (pictures mode: storybook, web photos first, or photos only; host on or off; side; add a scene; paint empty shots; host on every shot). In a shot's menu: Repaint scene, Host to the left or right, Hide host, Show host.
+- **Limits**: these are free procedural paintings, not AI images and not 3D renders, so they match the flat look of your pictures but not the 3D look of the two videos. The chalkboard uses a handwriting font that needs a connection the first time.
+- Files to upload when updating: `index.html`, `stock.js`, `sw.js`, `README.md`.
