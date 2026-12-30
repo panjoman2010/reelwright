@@ -9,8 +9,20 @@ function send(res, code, obj) {
   res.end(JSON.stringify(obj));
 }
 
+// A wrong code is answered after a short pause, which makes guessing the password slow.
+function deny(res) { setTimeout(() => send(res, 401, { error: 'Wrong access code.' }), 700); }
+
+// Pasted keys often carry spaces, a line break, quotes or a leading "Bearer ". Clean them so they still work.
+function apiKey() {
+  let k = String(process.env.OPENROUTER_API_KEY || '').trim();
+  k = k.replace(/^(authorization:\s*)?bearer\s+/i, '').replace(/^["'`]+|["'`]+$/g, '').replace(/\s+/g, '');
+  return k;
+}
+
+const KEY_HELP = 'The server\'s OpenRouter key is not valid. In Vercel open Settings, then Environment Variables, and paste OPENROUTER_API_KEY again: the whole key, starting with sk-or-v1-, with no quotes or spaces. Then redeploy.';
+
 function configured() {
-  return Boolean(process.env.OPENROUTER_API_KEY && process.env.APP_PASSWORD);
+  return Boolean(apiKey() && process.env.APP_PASSWORD);
 }
 
 function authorized(req) {
@@ -29,7 +41,11 @@ function guard(req, res) {
     return false;
   }
   if (!authorized(req)) {
-    send(res, 401, { error: 'Wrong access code.' });
+    deny(res);
+    return false;
+  }
+  if (!/^sk-or-/.test(apiKey())) {
+    send(res, 503, { error: KEY_HELP });
     return false;
   }
   return true;
@@ -37,7 +53,7 @@ function guard(req, res) {
 
 function upstreamHeaders() {
   return {
-    Authorization: 'Bearer ' + process.env.OPENROUTER_API_KEY,
+    Authorization: 'Bearer ' + apiKey(),
     'Content-Type': 'application/json',
     'X-Title': 'Reelwright'
   };
@@ -50,12 +66,13 @@ async function upstreamError(r) {
     const m = (j && j.error && (j.error.message || j.error)) || (j && j.message);
     if (typeof m === 'string' && m) msg = m.slice(0, 300);
   } catch (e) { /* keep the default message */ }
+  if (r.status === 401 || r.status === 403 || /authenticat|auth cred|api key|user not found/i.test(msg)) return KEY_HELP;
   return msg;
 }
 
 const ID_RE = /^[A-Za-z0-9_-]{6,128}$/;
 
-module.exports = { BASE, send, configured, guard, upstreamHeaders, upstreamError, ID_RE };
+module.exports = { BASE, send, configured, apiKey, guard, upstreamHeaders, upstreamError, ID_RE };
 
 // Lighter check for routes that never touch the OpenRouter key (image search).
 function guardCode(req, res) {
@@ -64,7 +81,7 @@ function guardCode(req, res) {
     return false;
   }
   if (!authorized(req)) {
-    send(res, 401, { error: 'Wrong access code.' });
+    deny(res);
     return false;
   }
   return true;

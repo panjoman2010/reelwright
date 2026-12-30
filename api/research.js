@@ -48,7 +48,7 @@ function pickScenes(title, sections, n) {
 }
 
 async function polish(topic, scenes) {
-  if (!process.env.OPENROUTER_API_KEY) return null;
+  if (!require('./_lib').apiKey()) return null;
   const model = process.env.TEXT_MODEL || 'openrouter/free';
   const facts = scenes.map((s, i) => `${i + 1}. ${s.text}`).join('\n');
   const prompt = `You write narration for a short documentary video about "${topic}".\nRewrite each numbered fact below as one lively spoken sentence or two, at most 30 words each. Use only information in the fact itself. Do not add numbers, names or claims that are not there.\nReply with only a JSON array of ${scenes.length} strings, in the same order.\n\n${facts}`;
