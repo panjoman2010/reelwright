@@ -125,3 +125,17 @@ Built from the pictures and videos you sent. The app now paints its own backgrou
 - **Controls**: Images tab, Storybook art and host panel (pictures mode: storybook, web photos first, or photos only; host on or off; side; add a scene; paint empty shots; host on every shot). In a shot's menu: Repaint scene, Host to the left or right, Hide host, Show host.
 - **Limits**: these are free procedural paintings, not AI images and not 3D renders, so they match the flat look of your pictures but not the 3D look of the two videos. The chalkboard uses a handwriting font that needs a connection the first time.
 - Files to upload when updating: `index.html`, `stock.js`, `sw.js`, `README.md`.
+
+## Fixes in the bug-hunt update
+
+- Storybook scenes repaint themselves when you change the format (9:16, 1:1, 4:5, 16:9) or switch to 1080p, so they never look stretched or soft.
+- Scripts with Japanese or Chinese full stops (and similar) now split into lines properly. If a script has more than 12 lines, the status says how many were left out.
+- Remix moves never swaps a smooth cut for a jump (it was occasionally doing that).
+- The host is drawn without a blur shadow, so playback is smoother on phones. Export waits for the host image if it is still loading.
+- Wrong access codes now get an answer after a short pause, which makes guessing the password slow. Pick a long password.
+- Removed a harmless vibration warning that appeared before the first tap.
+- Files to upload: `index.html`, `sw.js`, `README.md`, and in `api`: `_lib.js`.
+
+## "Missing Authentication header" on AI clips
+
+That message comes from OpenRouter and means the key stored in Vercel is malformed (cut short, missing the `sk-or-v1-` start, or wrapped in quotes). The server now cleans spaces, quotes and a pasted "Bearer " prefix, and shows a plain fix-it message if the key still isn't valid. Upload `api/_lib.js` and `api/research.js`, then in Vercel re-paste `OPENROUTER_API_KEY` (whole key) and redeploy.
