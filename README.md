@@ -139,3 +139,18 @@ Built from the pictures and videos you sent. The app now paints its own backgrou
 ## "Missing Authentication header" on AI clips
 
 That message comes from OpenRouter and means the key stored in Vercel is malformed (cut short, missing the `sk-or-v1-` start, or wrapped in quotes). The server now cleans spaces, quotes and a pasted "Bearer " prefix, and shows a plain fix-it message if the key still isn't valid. Upload `api/_lib.js` and `api/research.js`, then in Vercel re-paste `OPENROUTER_API_KEY` (whole key) and redeploy.
+
+
+## Viral playbook (short-video formula)
+A new "Viral playbook" panel sits in the Look tab, under the attention recipe. Everything is on by default and can be switched off with the first checkbox.
+- **Bait glimpse**: a 0.6 second shot of your last picture is put first, then the video restarts from the beginning. Needs at least 3 shots and a picture on the last one.
+- **Written hook**: 5 to 8 words on a yellow label in the first 2.4 seconds, readable on mute. It is made from your first line. "New hook" cycles other openers. Type your own and it is kept.
+- **Re-hook**: shots change at most every 3.2 seconds and a push-in comes every 2.3 seconds.
+- **Seamless loop**: turns Loop on, removes the fade out at the end, and skips the Subscribe card in Autopilot.
+- **Length target**: Pure funny 7 to 15 s, or Story 18 to 30 s. Long videos are shortened to fit, short ones are never stretched.
+- **Who would send this?**: pick the person (broke friend, gym bro, mom, coworker, family group chat, someone who needs this today, or your own).
+- **Posting kit**: caption with an open loop, a send line, two pinned-comment options and hashtags, each with a Copy button.
+- **30-day plan**: a checklist for the research steps, a log for two posts a day, and a verdict after 48 hours: under 40% watched = kill it, sends above likes = double down. It is saved on this phone only.
+- **Check my video** now also flags: nothing of yours in it, no hook, no send target, a "follow" outro with loop on, and a length outside the target.
+
+Files to upload for this update: `index.html`, `sw.js`, `README.md` (root folder). Close and reopen the app once afterwards.

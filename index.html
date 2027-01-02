@@ -1191,10 +1191,10 @@ function render() {
   if (S.flash) drawFlash(t);
   if (S.bars) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H * .11); ctx.fillRect(0, H * .89, W, H * .11); }
   act.forEach(it => drawCaption(it, t));
-  drawOverlays(t); drawPointer(t, act);
+  drawOverlays(t); drawHook(t); drawPointer(t, act);
   drawWatermark();
   if (S.showEye && !S.exporting && !measureRes) drawEyeGuide(t, act);
-  const live = (S.playing || S.exporting) && S.fade !== false, fin = live && t < .35 ? 1 - t / .35 : 0, fout = live && t > total - .5 ? (t - (total - .5)) / .5 : 0, fa = Math.max(fin, fout);
+  const live = (S.playing || S.exporting) && S.fade !== false && !vFlag('vLoop'), fin = live && t < .35 ? 1 - t / .35 : 0, fout = live && t > total - .5 ? (t - (total - .5)) / .5 : 0, fa = Math.max(fin, fout);
   if (fa > 0) { ctx.fillStyle = `rgba(0,0,0,${clamp(fa, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
   syncUI();
 }
@@ -1295,6 +1295,7 @@ async function startExport() {
   if (!total) { status('Add a shot before exporting.', true); return; }
   if (!window.MediaRecorder || !cv.captureStream) { exportMsg('This browser cannot record video from a canvas. Try Chrome, Edge, Firefox or Safari 17 or later.'); return; }
   try { if (document.fonts) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 2500))]); } catch (e) { }
+  try { if (S.hostOn !== false && S.shots.some(x => x.host) && !Host.img) await Promise.race([loadHost(), new Promise(r => setTimeout(r, 4000))]); } catch (e) { }
   pause(); cancelled = false; S.exporting = true; setFormat(S.format); setBusy(true); $('result').hidden = true; $('exportProg').style.setProperty('--p', 0);
   exportMsg(S.voice === 'browser' && S.shots.some(x => (x.say || '').trim()) ? 'Recording in real time. The browser voice cannot be recorded, so this video will have no narration. Choose Recorded voice to include it.' : 'Recording in real time. Keep this tab visible.'); S.t = 0; render();
   try {
@@ -1432,11 +1433,12 @@ function loadSample() {
     newShot(b.id, 1, { move: 'panR', dur: 4, caption: 'The harbour wakes up.' }),
     newShot(c.id, 2, { move: 'pull', dur: 4, caption: 'Then everything goes quiet.' })
   ];
+  try { assignHost(S.shots); } catch (e) { }
 }
 
 /* ---------- planning ---------- */
-function ideaSentences(t) { return (t.match(/[^.!?\n]+[.!?]?/g) || []).map(s => s.trim()).filter(s => s.length > 2); }
-function trimWords(s, n) { const w = s.replace(/[.!?]+$/, '').split(/\s+/); return w.slice(0, n).join(' ') + (w.length > n ? '...' : '.'); }
+function ideaSentences(t) { return (t.match(/[^.!?\u3002\uff01\uff1f\n]+[.!?\u3002\uff01\uff1f]?/g) || []).map(s => s.trim()).filter(s => s.length > 2 || /[^\x00-\x7f]/.test(s)); }
+function trimWords(s, n) { const w = s.replace(/[.!?\u3002\uff01\uff1f]+$/, '').split(/\s+/); return w.slice(0, n).join(' ') + (w.length > n ? '...' : '.'); }
 function autoArrange() {
   const idea = $('idea').value.trim(), sents = ideaSentences(idea), shots = [];
   if (!S.images.length && !sents.length) { status('Write an idea or add images first.', true); return; }
@@ -1444,7 +1446,7 @@ function autoArrange() {
     if (sents.length) shots.push(newShot(null, 0, { dur: 3, caption: trimWords(sents[0], 9), k: .8 }));
     S.images.forEach((im, i) => shots.push(newShot(im.id, i, {})));
   } else sents.slice(0, 6).forEach((s, i) => shots.push(newShot(null, i, { dur: 3, caption: trimWords(s, 12), k: .8 })));
-  S.shots = shots; applyFormula(); storyAfter(); S.t = 0; renderShots(); touch(); status(`Arranged ${shots.length} shot${shots.length === 1 ? '' : 's'}. Adjust anything below.`);
+  S.shots = shots; applyFormula(); viralFinish(); storyAfter(); S.t = 0; renderShots(); touch(); status(`Arranged ${shots.length} shot${shots.length === 1 ? '' : 's'}. Adjust anything below.`);
 }
 let samplFn = null, planning = false;
 function sampleErr(e) {
@@ -1485,7 +1487,7 @@ function applyPlan(plan) {
   });
   if (!shots.length) throw { code: 'invalid_json' };
   S.images.forEach((im, i) => { if (!shots.some(s => s.imgId === im.id)) shots.push(newShot(im.id, i, {})); });
-  S.shots = shots; applyFormula(); storyAfter(); if (GRADES.some(g => g[0] === plan.grade)) { S.grade = plan.grade; $('grade').value = plan.grade; }
+  S.shots = shots; applyFormula(); viralFinish(); storyAfter(); if (GRADES.some(g => g[0] === plan.grade)) { S.grade = plan.grade; $('grade').value = plan.grade; }
   if (TRANS.some(g => g[0] === plan.transition)) { S.trans = plan.transition; $('trans').value = plan.transition; }
   S.t = 0; renderShots(); touch(); FX.bp.plan.done('Planned'); status(`Claude planned ${shots.length} shots${plan.title ? ': ' + String(plan.title).slice(0, 60) : ''}.`);
 }
@@ -1503,7 +1505,7 @@ function setFormat(f) {
 }
 function fillSelect(el, items, val) { items.forEach(([v, t]) => el.append(h('option', { value: v, text: t }))); el.value = val; }
 fillSelect($('grade'), GRADES, S.grade); fillSelect($('trans'), TRANS, S.trans);
-document.querySelectorAll('#formatSeg button').forEach(b => b.addEventListener('click', () => setFormat(b.dataset.f)));
+document.querySelectorAll('#formatSeg button').forEach(b => b.addEventListener('click', () => { const was = S.format; setFormat(b.dataset.f); if (was !== S.format) { touch(); if (typeof artReflow === 'function') artReflow(); } }));
 $('grade').addEventListener('change', e => { S.grade = e.target.value; render(); });
 $('trans').addEventListener('change', e => { S.trans = e.target.value; touch(); });
 const showTL = () => { $('transLenVal').textContent = S.transLen.toFixed(1) + ' s'; };
@@ -1761,7 +1763,7 @@ async function runFinder() {
 let building = false;
 async function buildFromScript() {
   if (building) return; const script = $('script').value.trim(); if (!script) { status('Write a script first.', true); return; }
-  const sents = ideaSentences(script).slice(0, 12); if (!sents.length) { status('Write a script first.', true); return; }
+  const allSents = ideaSentences(script), sents = allSents.slice(0, 12); if (!sents.length) { status('Write a script first.', true); return; }
   building = true; $('buildScript').disabled = true; pause(); FX.bp.build.ind('Building');
   try {
     if (S.sample) clearSample();
@@ -1786,9 +1788,10 @@ async function buildFromScript() {
     S.shots.forEach(x => { x.pending = false; }); applyFormula();
     let voiced = 0;
     if (canVoice()) { FX.bp.build.run(.85, 'Recording voices'); voiced = await voiceAll(true); }
+    viralFinish();
     renderShots(); touch(); S.t = 0; render(); FX.bp.build.done('Video built');
-    const parts = [`Built ${S.shots.length} shots`]; if (Web.images) parts.push(`${imgs} web image${imgs === 1 ? '' : 's'}`); if (art) parts.push(`${art} storybook scene${art === 1 ? '' : 's'}`); if (stk) parts.push(`${stk} stock illustration${stk === 1 ? '' : 's'}`); if (canVoice()) parts.push(`${voiced} voice line${voiced === 1 ? '' : 's'}`);
-    status(parts.join(', ') + (missed ? `. ${missed} line${missed === 1 ? '' : 's'} had no image; use Find image on those shots.` : '.') + (!Web.images && !canVoice() ? ' Connect the server to add web images and recorded voice.' : ''), false);
+    const parts = [`Built ${S.shots.filter(x => !x.bait).length} shots`]; if (Web.images && (imgs || S.artMode !== 'story')) parts.push(`${imgs} web image${imgs === 1 ? '' : 's'}`); if (art) parts.push(`${art} storybook scene${art === 1 ? '' : 's'}`); if (stk) parts.push(`${stk} stock illustration${stk === 1 ? '' : 's'}`); if (canVoice()) parts.push(`${voiced} voice line${voiced === 1 ? '' : 's'}`);
+    status(parts.join(', ') + (missed ? `. ${missed} line${missed === 1 ? '' : 's'} had no image; use Find image on those shots.` : '.') + (allSents.length > 12 ? ` Only the first 12 lines were used; ${allSents.length - 12} left out. Build a second video for the rest.` : '') + (!Web.images && !canVoice() ? ' Connect the server to add web images and recorded voice.' : ''), false);
     webStatus('');
   } finally { building = false; $('buildScript').disabled = false; S.shots.forEach(x => { x.pending = false; }); if (FX.bp.build.state() !== 'done') FX.bp.build.idle(); }
 }
@@ -1823,8 +1826,9 @@ async function runResearch(forcedTitle) {
     try { rStatus('Painting storybook scenes...'); FX.bp.r.run(.88, 'Painting scenes'); const art = await storyFill(S.shots); if (art) { imgs += art; missed = Math.max(0, missed - art); renderShots(); touch(); } } catch (e) { }
     try { const stk = await stockFill(S.shots); if (stk) { imgs += stk; missed = Math.max(0, missed - stk); renderShots(); touch(); } } catch (e) { }
     applyFormula(); let voiced = 0; if (canVoice()) { FX.bp.r.run(.9, 'Recording voices'); rStatus('Recording the voiceover...'); voiced = await voiceAll(true); }
+    viralFinish();
     renderShots(); touch(); S.t = 0; render(); webStatus(''); FX.bp.r.done('Video built');
-    rStatus(`Built ${data.scenes.length} scenes (${S.shots.length - 1} shots) from the Wikipedia article "${data.title}"${data.polished ? ', narration rewritten by a free AI writer' : ''}, ${imgs} reference image${imgs === 1 ? '' : 's'}${canVoice() ? `, ${voiced} voice line${voiced === 1 ? '' : 's'}` : ''}.${missed ? ` ${missed} scene${missed === 1 ? '' : 's'} had no image; use Find image on them.` : ''} Sources are listed under the shots.`);
+    rStatus(`Built ${data.scenes.length} scenes (${S.shots.filter(x => !x.bait).length - 1} shots) from the Wikipedia article "${data.title}"${data.polished ? ', narration rewritten by a free AI writer' : ''}, ${imgs} ${S.artMode === 'story' ? 'picture' : 'reference image'}${imgs === 1 ? '' : 's'}${canVoice() ? `, ${voiced} voice line${voiced === 1 ? '' : 's'}` : ''}.${missed ? ` ${missed} scene${missed === 1 ? '' : 's'} had no image; use Find image on them.` : ''} Sources are listed under the shots.`);
     if (data.alternatives && data.alternatives.length) {
       $('rAlt').append(h('span', { class: 'note', text: 'Wrong article? Try:' }));
       data.alternatives.forEach(t => $('rAlt').append(h('button', { class: 'btn small', type: 'button', onclick: () => runResearch(t) }, t)));
@@ -1846,7 +1850,7 @@ $('copyCredits').addEventListener('click', async () => { const b = $('creditsBox
 /* ---------- polish: motion, feel and small extras ---------- */
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
 const FINE = window.matchMedia('(hover: hover) and (pointer: fine)');
-const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } };
+const buzz = ms => { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) { } };
 const svgNS = 'http://www.w3.org/2000/svg';
 function svg(d, attrs) {
   const s = document.createElementNS(svgNS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
@@ -2218,10 +2222,10 @@ const DB = {
   get(k) { return this.run('readonly', s => s.get(k)); },
   set(k, v) { return this.run('readwrite', s => s.put(v, k)); }
 };
-const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos', 'eyeMode', 'formula', 'vstyle', 'artMode', 'hostSide'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade', 'pointers', 'stockAuto', 'hostOn'];
+const SETTING_SELECTS = ['resSel', 'fpsSel', 'grade', 'trans', 'capStyle', 'capFont', 'capColor', 'score', 'voice', 'aiStyle', 'vfx', 'capSize', 'capPos', 'eyeMode', 'formula', 'vstyle', 'artMode', 'hostSide', 'vLen', 'vTarget'], SETTING_RANGES = ['transLen', 'narrVol', 'musicVol', 'narrSpeed'], SETTING_CHECKS = ['grain', 'vignette', 'narrCap', 'bars', 'flash', 'fade', 'pointers', 'stockAuto', 'hostOn', 'vOn', 'vBait', 'vHook', 'vRehook', 'vLoop'];
 function readSettings() {
   const st = { format: S.format, idea: $('idea').value, script: $('script').value, topic: $('topic').value, wm: $('wm').value };
-  SETTING_SELECTS.concat(SETTING_RANGES).forEach(id => { st[id] = $(id).value; }); SETTING_CHECKS.forEach(id => { st[id] = $(id).checked; }); st.voiceName = S.voiceName || ''; st.voicePick = S.voicePick || ''; st.overlays = JSON.parse(JSON.stringify(S.overlays || [])); st.mixSeed = S.mixSeed || 0;
+  SETTING_SELECTS.concat(SETTING_RANGES).forEach(id => { st[id] = $(id).value; }); SETTING_CHECKS.forEach(id => { st[id] = $(id).checked; }); st.voiceName = S.voiceName || ''; st.voicePick = S.voicePick || ''; st.overlays = JSON.parse(JSON.stringify(S.overlays || [])); st.mixSeed = S.mixSeed || 0; st.hookText = S.hookText || ''; st.hookAuto = S.hookAuto !== false; st.vCustom = S.vCustom || '';
   return st;
 }
 let applying = false;
@@ -2236,6 +2240,8 @@ function applySettingsRaw(st) {
   if (st.voicePick) { S.voicePick = st.voicePick; syncVoiceUI(); }
   if (st.voiceName && $('voiceName') && [...$('voiceName').options].some(o => o.value === st.voiceName)) { $('voiceName').value = st.voiceName; S.voiceName = st.voiceName; }
   if (st.mixSeed != null) S.mixSeed = st.mixSeed | 0;
+  if (st.vCustom != null && $('vCustom')) { $('vCustom').value = st.vCustom; S.vCustom = st.vCustom; $('vCustom').hidden = S.vTarget !== 'custom'; }
+  if (st.hookText != null && $('vHookText')) { S.hookText = st.hookText; S.hookAuto = st.hookAuto !== false; $('vHookText').value = S.hookText; }
   if (Array.isArray(st.overlays)) { S.overlays = JSON.parse(JSON.stringify(st.overlays)); renderOverlays(); }
   if (st.format && FORMATS[st.format]) setFormat(st.format);
 }
@@ -2562,7 +2568,7 @@ function perfCheck() {
 }
 function initPro() {
   const sel = (id, fn) => $(id).addEventListener('change', e => { fn(e.target); touch(); });
-  sel('resSel', el => { S.res = el.value; setFormat(S.format); perfCheck(); });
+  sel('resSel', el => { S.res = el.value; setFormat(S.format); perfCheck(); if (typeof artReflow === 'function') artReflow(); });
   sel('fpsSel', el => { S.fps = +el.value; updateMeta(); perfCheck(); });
   sel('vfx', el => { S.vfx = el.value; render(); });
   sel('bars', el => { S.bars = el.checked; render(); }); sel('flash', el => { S.flash = el.checked; render(); });
@@ -2608,7 +2614,7 @@ function initAuto() {
       if (S.shots.length > 1 && !S.sample) {
         if (AP.look) { const lk = autoLook(topic); applySettings(Object.assign({}, lk)); if (S.eye === 'off') S.shots.forEach((x, i) => { if (x.imgId && x.move !== 'float') x.move = ['push', 'panR', 'drift', 'pull', 'dolly', 'panL', 'orbit', 'tiltUp'][i % 8]; }); else eyePlan({ find: true, all: true }); applyFormula(); S.shots.push(newShot(null, S.shots.length, { dur: 2.6, caption: 'Thanks for watching', k: .8, palette: hash32(topic) % PALS.length })); renderShots(); touch(); }
         if (AP.hd) { applySettings({ resSel: '1080', fpsSel: '60' }); }
-        if (AP.cta) { try { await addSubscribeCard(); } catch (e) { } }
+        if (AP.cta && vFlag('vLoop')) { status('Skipped the Subscribe card so the video can loop.'); } else if (AP.cta) { try { await addSubscribeCard(); } catch (e) { } }
         S.t = 0; render();
         $('apStatus').textContent = $('rStatus').textContent + (AP.look ? ' The look, effects and music were chosen for you; change anything in the Look panel.' : '');
         if (AP.exp) { $('apStatus').textContent += ' Recording now...'; await startExport(); }
@@ -2723,6 +2729,7 @@ function openHelp() {
     ['Which voice should I pick?', 'Studio voices sound the most natural and run on your device after a one time download of about 90 MB. They are recorded into your video. Server voices need the server. Device voices are only for preview and cannot be recorded into the video.'],
     ['Why does exporting take as long as the video?', 'The video is recorded live from the preview, so a 30 second video takes about 30 seconds. Keep this screen open while it records.'],
     ['Where is my work saved?', 'On this device, automatically. Use Save project file in the menu to keep a copy or move it to another device.'],
+    ['What is the Viral playbook?', 'A panel in the Look tab that builds the short-video formula into every video: a 0.6 second glimpse of the payoff first, a written hook of 5 to 8 words, a change every 2 to 3 seconds, and a loop ending with no outro. Pick who would send the video, press Posting kit for the caption and pinned comment, and 30-day plan to log posts. Check my video tests it all.'],
     ['The video looks wrong. What now?', 'Press Check my video under the shots. It finds dark pictures, cropped pictures, short or long shots and fixes them. Edit look in a shot menu changes colour and fit.'],
     ['Can I add subtitles to another site?', 'Yes. Subtitles (.srt) in the shot tools downloads a standard subtitle file.'],
     ['What is eye trace?', 'Viewers all look at about the same spot at the same time. If the next shot has its subject where the eye already is, the cut feels invisible. Match eye trace plans the camera moves and subject points for that. Energy mode does the opposite on purpose, for a jolt.'],
@@ -2831,7 +2838,7 @@ function fitToLength(target) {
 function findIssues() {
   const out = [], arF = W / H, mvs = MOVES.map(m => m[0]).filter(m => m !== 'float');
   S.shots.forEach((sh, i) => {
-    const n = i + 1, img = S.images.find(x => x.id === sh.imgId), need = sh.audio ? sh.audio.duration / (S.narrSpeed || 1) + VLEAD + VTAIL : 0;
+    if (sh.bait) return; const n = i + 1, img = S.images.find(x => x.id === sh.imgId), need = sh.audio ? sh.audio.duration / (S.narrSpeed || 1) + VLEAD + VTAIL : 0;
     if (need && sh.dur < need) out.push({ t: `Shot ${n}: the voice is longer than the shot.`, fix: () => { sh.dur = clamp(Math.ceil(need * 2) / 2, 1.5, 30); } });
     else if (!need && sh.dur < 1.5) out.push({ t: `Shot ${n} is very short (${sh.dur.toFixed(1)} s).`, fix: () => { sh.dur = 2.5; } });
     else if (!need && sh.dur > 8) out.push({ t: `Shot ${n} is ${sh.dur.toFixed(1)} s with no voice, so it may drag.`, fix: () => { sh.dur = 6; } });
@@ -2846,10 +2853,11 @@ function findIssues() {
   });
   if ((S.eye || 'smooth') !== 'off' && S.shots[0] && S.shots[0].imgId) { const p0 = subjectPos(S.shots[0], 0); if (Math.hypot((p0[0] - .5) * W, (p0[1] - .46) * H) / Math.hypot(W, H) > .2) out.push({ t: 'Shot 1: the subject starts away from the middle. Viewers look at the centre first, so open there.', fix: () => eyePlan({ only: 0 }) }); }
   if ((S.eye || 'smooth') === 'smooth') for (let i = 1; i < S.shots.length; i++) { const d = eyeDist(S.shots[i - 1], S.shots[i]); if (d > EYE.ok && S.shots[i].imgId && S.shots[i].move !== 'float') out.push({ t: `Cut ${i} to ${i + 1}: the eye has to jump ${Math.round(d * 100)}% of the frame to find the subject.`, fix: () => eyePlan({ only: i }) }); }
-  const used = {}; S.shots.forEach((sh, i) => { if (sh.imgId) (used[sh.imgId] = used[sh.imgId] || []).push(i + 1); });
+  const used = {}; S.shots.forEach((sh, i) => { if (sh.imgId && !sh.bait) (used[sh.imgId] = used[sh.imgId] || []).push(i + 1); });
   Object.values(used).filter(a => a.length > 1).forEach(a => out.push({ t: `Shots ${a.join(' and ')} use the same picture. Swap one for variety.`, fix: null }));
   if (S.shots.length && (!S.score || S.score === 'off') && !S.shots.some(s => s.audio)) out.push({ t: 'The video has no sound at all.', fix: () => applySettings({ score: 'calm' }) });
   if (total > 90) out.push({ t: `The video is ${Math.round(total)} s long. Shorter videos are watched to the end more often.`, fix: () => fitToLength(60) });
+  try { viralIssues().forEach(x => out.push(x)); } catch (e) { }
   return out;
 }
 function openCheck() {
@@ -2864,7 +2872,12 @@ function openCheck() {
   const all = h('button', { class: 'btn primary small', type: 'button', id: 'fixAll', onclick: () => { for (let r = 0; r < 3; r++) findIssues().forEach(is => { if (is.fix) is.fix(); }); done(); draw(); toast('Fixed what could be fixed'); } }, 'Fix all');
   const close = openInfo('Check my video', [list, h('div', { class: 'row' }, all)], 'Close'); draw();
 }
-function remixMoves() { if ((S.eye || 'smooth') !== 'off') { eyePlan({ all: true, random: .2 }); renderShots(); touch(); toast('New camera moves that still follow the eye'); return; } const pool = MOVES.map(m => m[0]).filter(m => m !== 'float'); let prev = ''; S.shots.forEach(s => { if (s.move === 'float') return; const opts = pool.filter(m => m !== prev); s.move = opts[Math.floor(Math.random() * opts.length)]; prev = s.move; }); renderShots(); touch(); toast('New camera moves'); }
+function remixMoves() {
+  if ((S.eye || 'smooth') !== 'off') {
+    const keep = S.shots.map(x => x.move), wasLocked = S.shots.map(x => x.locked); let ok = false;
+    for (let k = 0; k < 10 && !ok; k++) { eyePlan({ all: true, random: .2 }); ok = S.eye === 'energy' || eyeStats().jump === 0; if (!ok) S.shots.forEach((x, i) => { x.move = keep[i]; x.locked = wasLocked[i]; }); }
+    if (!ok) eyePlan({ all: true });
+    renderShots(); touch(); toast('New camera moves that still follow the eye'); return; } const pool = MOVES.map(m => m[0]).filter(m => m !== 'float'); let prev = ''; S.shots.forEach(s => { if (s.move === 'float') return; const opts = pool.filter(m => m !== prev); s.move = opts[Math.floor(Math.random() * opts.length)]; prev = s.move; }); renderShots(); touch(); toast('New camera moves'); }
 function remixLook() {
   const pick = id => { const o = [...$(id).options].filter(x => !x.disabled).map(x => x.value); return o[Math.floor(Math.random() * o.length)]; };
   S.mixSeed = (S.mixSeed || 0) + 1; applySettings({ grade: pick('grade'), trans: pick('trans'), vfx: Math.random() < .5 ? 'none' : pick('vfx') }); touch(); toast('New look');
@@ -2929,7 +2942,7 @@ function subjectPos(sh, p) {
   if (sh.adj && sh.adj.flip) X = 1 - X;
   return [clamp(X, -.25, 1.25), clamp(Y, -.25, 1.25)];
 }
-function eyeDist(a, b) { const pa = subjectPos(a, 1), pb = subjectPos(b, 0); return Math.hypot((pa[0] - pb[0]) * W, (pa[1] - pb[1]) * H) / Math.hypot(W, H); }
+function eyeDist(a, b) { if (a.bait || b.bait) return 0; const pa = subjectPos(a, 1), pb = subjectPos(b, 0); return Math.hypot((pa[0] - pb[0]) * W, (pa[1] - pb[1]) * H) / Math.hypot(W, H); }
 function eyeGrade(d) { return d <= EYE.smooth ? 'smooth' : d <= EYE.ok ? 'ok' : 'jump'; }
 const EYE_TXT = { smooth: 'Smooth cut', ok: 'Fine cut', jump: 'Eye jump' };
 /* a quick guess at the subject of a picture: colour pop, contrast and the middle of the frame */
@@ -2958,15 +2971,17 @@ function eyePlan(o = {}) {
   const pool = mode === 'energy' ? EYE_ENERGY : EYE_SMOOTH, diag = Math.hypot(W, H), used = {}; let changed = 0;
   S.shots.forEach((s, i) => {
     if (!s.imgId || s.move === 'float') return; if (o.only != null && o.only !== i) return; if (s.locked && !o.all && o.only !== i) return;
-    const prev = S.shots[i - 1], prev2 = S.shots[i - 2]; let best = null, bestSc = Infinity;
+    const prev = S.shots[i - 1], prev2 = S.shots[i - 2]; let best = null, bestSc = Infinity; const scored = [];
     pool.forEach(mv => {
       const t = Object.assign({}, s, { move: mv }); let sc;
       if (!prev) { const p0 = subjectPos(t, 0); sc = Math.hypot((p0[0] - .5) * W, (p0[1] - .46) * H) / diag; }
       else { const d = eyeDist(prev, t); sc = mode === 'energy' ? .5 - d : d; }
       if (prev && prev.move === mv) sc += .14; if (prev2 && prev2.move === mv) sc += .06; sc += (used[mv] || 0) * .04; if (mv === 'handheld' || mv === 'still') sc += .015;
-      if (o.random) sc += Math.random() * (o.random === true ? .1 : o.random);
+      scored.push([mv, sc]);
       if (sc < bestSc) { bestSc = sc; best = mv; }
     });
+    /* a remix picks at random only among moves that are nearly as good as the best, so it never trades a smooth cut for a jump */
+    if (o.random && scored.length) { const near = scored.filter(x => x[1] <= bestSc + (o.random === true ? .05 : .08)); best = near[Math.floor(Math.random() * near.length)][0]; }
     if (best && best !== s.move) { s.move = best; changed++; } used[s.move] = (used[s.move] || 0) + 1;
     if (o.all || o.only === i) s.locked = false;
   });
@@ -3007,7 +3022,7 @@ function matchEyeTrace() {
 }
 function initEye() {
   S.eye = $('eyeMode').value; S.showEye = false; S.formula = $('formula').value; S.pointers = $('pointers').checked;
-  $('formula').addEventListener('change', e => { S.formula = e.target.value; if (applying) { render(); return; } if (S.formula === 'off') { toast('Style recipe is off'); render(); return; } applyFormula(); renderShots(); touch(); toast('Attention recipe applied'); });
+  $('formula').addEventListener('change', e => { S.formula = e.target.value; if (applying) { render(); return; } if (S.formula === 'off') { toast('Style recipe is off'); render(); return; } applyFormula(); viralFinish(); renderShots(); touch(); toast('Attention recipe applied'); });
   $('pointers').addEventListener('change', e => { S.pointers = e.target.checked; render(); });
   $('eyeMode').addEventListener('change', e => {
     S.eye = e.target.value; if (applying) { eyeBadges(); return; }
@@ -3252,6 +3267,7 @@ function drawPointer(t, act) {
 }
 /* run after a video is built: caption look, pacing, picture fit, hook, then the eye-trace plan */
 function applyFormula() {
+  stripBait(); viralTune();
   try { assignHost(S.shots); } catch (e) { }
   if (formulaOn()) {
     if (S.capStyle === 'lower') { S.capStyle = 'words'; $('capStyle').value = 'words'; }
@@ -3310,7 +3326,7 @@ const STOCK_CATS = [['all', 'All'], ['cta', 'Subscribe card'], ['bg', 'Backgroun
 let stockLoad = null;
 function loadStock() {
   if (window.RW_STOCK) return Promise.resolve(window.RW_STOCK);
-  if (!stockLoad) stockLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'stock.js?v=1'; s.onload = () => res(window.RW_STOCK); s.onerror = () => { stockLoad = null; s.remove(); rej(new Error('Could not load the stock pictures.')); }; document.head.append(s); });
+  if (!stockLoad) stockLoad = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'stock.js?v=2'; s.onload = () => res(window.RW_STOCK); s.onerror = () => { stockLoad = null; s.remove(); rej(new Error('Could not load the stock pictures.')); }; document.head.append(s); });
   return stockLoad;
 }
 const stem = w => w.replace(/(ing|es|s)$/, '');
@@ -3576,7 +3592,7 @@ function drawCharacters(sh, lt) {
   if (sh.host && S.hostOn !== false && Host.img) {
     const im = Host.img, side = sh.host === 'R' ? 1 : -1, e = spring((lt - .05) / .55), talk = talkAt(sh, lt), hh = H * (W > H ? .6 : .3), ww = hh * im.width / im.height;
     const cx = W * (W > H ? (side > 0 ? .8 : .2) : (side > 0 ? .83 : .17)), bob = Math.sin(lt * 5.2) * hh * .008 * (.3 + talk * 1.6), rot = Math.sin(lt * 1.7) * .018 + talk * Math.sin(lt * 9) * .012, sq = 1 + talk * .018;
-    ctx.save(); ctx.translate(cx, H + hh * .02 + hh * (1 - e) * .5 + bob); ctx.rotate(rot); ctx.scale(side * sq, 1 / sq); ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = hh * .05; ctx.shadowOffsetY = hh * .01; ctx.drawImage(im, -ww / 2, -hh, ww, hh); ctx.restore();
+    ctx.save(); ctx.translate(cx, H + hh * .02 + hh * (1 - e) * .5 + bob); ctx.rotate(rot); ctx.scale(side * sq, 1 / sq); ctx.drawImage(im, -ww / 2, -hh, ww, hh); ctx.restore();
   }
 }
 
@@ -3591,7 +3607,7 @@ function makeCast(sh, n, hostSide) {
 function assignHost(shots) {
   if (S.hostOn === false) return;
   (shots || S.shots).forEach((sh, i0) => {
-    if (sh.host !== undefined) return; const im = S.images.find(x => x.id === sh.imgId), i = S.shots.indexOf(sh);
+    if (sh.bait) { sh.host = ''; return; } if (sh.host !== undefined) return; const im = S.images.find(x => x.id === sh.imgId), i = S.shots.indexOf(sh);
     if (im && im.stock) { sh.host = ''; return; }
     sh.host = im && im.art ? im.art.side : hostSideFor(i < 0 ? i0 : i);
   });
@@ -3600,7 +3616,7 @@ function assignHost(shots) {
     sh.cast = n && !(im && im.art && im.art.kind === 'board') ? makeCast(sh, n, sh.host) : null;
   });
 }
-function artSize() { const long = 1280; return W >= H ? [long, Math.round(long * H / W)] : [Math.round(long * W / H), long]; }
+function artSize() { const d = (DIMS[S.res === '1080' ? '1080' : '720'] || DIMS['720'])[S.format]; return d ? [d[0], d[1]] : [W, H]; }
 async function paintStory(kind, seed, text, side, nc) {
   try { await Promise.race([document.fonts.load('700 40px Caveat'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
   const [w, hh] = artSize(), cv = paintScene(kind, w, hh, seed, { text, side, noCast: !!nc }), blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .9));
@@ -3614,14 +3630,31 @@ async function storyFill(shots) {
   S.images = S.images.filter(i => !i.art || S.shots.some(sh => sh.imgId === i.id));
   S.images.forEach(i => { if (i.art) used[i.art.kind] = (used[i.art.kind] || 0) + 1; });
   for (const sh of shots) {
-    if (sh.imgId) continue; const text = [sh.say, sh.q, sh.caption].filter(Boolean).join(' '); if (!text.trim()) continue;
+    if (sh.imgId || sh.bait) continue; const text = [sh.say, sh.q, sh.caption].filter(Boolean).join(' '); if (!text.trim()) continue;
     const kind = storyScene(text, used), idx = S.shots.indexOf(sh), side = sh.host || hostSideFor(idx < 0 ? n : idx);
     used[kind] = (used[kind] || 0) + 1; used.__last = kind;
     try { const im = await paintStory(kind, hashStr(sh.id + text) + n, kind === 'board' ? boardText(sh) : '', side, peopleIn(text) > 0); sh.imgId = im.id; sh.fit = 'fill'; if (sh.host === undefined && S.hostOn !== false) sh.host = side; n++; } catch (e) { break; }
   }
   assignHost(shots); return n;
 }
-function storyAfter() { if (S.artMode === 'photos') return; storyFill(S.shots).then(n => { if (n) { renderShots(); touch(); } }).catch(() => { }); }
+let reflowing = false;
+/* repaints storybook scenes that no longer fit the picture shape after a format or quality change */
+async function artReflow() {
+  if (reflowing) return; reflowing = true; const st = $('artStatus');
+  try {
+    for (let guard = 0; guard < 4; guard++) {
+      const want = W / H, bad = S.images.filter(i => i.art && (Math.abs(i.w / i.h - want) > .06 || Math.max(i.w, i.h) < Math.max(...artSize()) * .9)); if (!bad.length) break;
+      if (st) st.textContent = 'Resizing scenes to fit...';
+      for (const old of bad) {
+        const a = old.art, im = await paintStory(a.kind, a.seed, a.text, a.side, a.nc);
+        S.shots.forEach(sh => { if (sh.imgId === old.id) sh.imgId = im.id; }); S.images = S.images.filter(x => x.id !== old.id);
+      }
+      renderShots(); touch();
+    }
+    if (st) st.textContent = '';
+  } catch (e) { if (st) st.textContent = ''; } finally { reflowing = false; }
+}
+function storyAfter() { if (S.artMode === 'photos') return; storyFill(S.shots).then(n => { if (n) { renderShots(); touch(); } viralRefresh(); }).catch(() => { }); }
 async function repaintShot(sh, kind) {
   const old = S.images.find(x => x.id === sh.imgId); if (!old || !old.art) return; const a = old.art;
   const im = await paintStory(kind || a.kind, (a.seed * 31 + 17) >>> 0, kind === 'board' || (!kind && a.kind === 'board') ? (a.text || boardText(sh)) : '', sh.host || a.side, a.nc);
@@ -3637,10 +3670,10 @@ function initArt() {
     h('label', { class: 'check', for: 'hostOn' }, h('input', { type: 'checkbox', id: 'hostOn', checked: true }), ' Show the host in every shot'),
     h('label', { for: 'hostSide' }, 'Host stands on the',
       h('select', { id: 'hostSide' }, h('option', { value: 'alt', text: 'left and right, taking turns' }), h('option', { value: 'left', text: 'left' }), h('option', { value: 'right', text: 'right' }))),
-    h('div', { class: 'row' }, h('select', { id: 'sceneKind', 'aria-label': 'Scene' }, ...kinds.map(([k, t]) => h('option', { value: k, text: t }))), h('button', { class: 'btn small', id: 'sceneAdd', type: 'button' }, 'Add scene')),
+    h('div', { class: 'row', style: 'display:flex;gap:8px;align-items:center' }, h('select', { id: 'sceneKind', 'aria-label': 'Scene', style: 'flex:1;min-width:0' }, ...kinds.map(([k, t]) => h('option', { value: k, text: t }))), h('button', { class: 'btn small', id: 'sceneAdd', type: 'button' }, 'Add scene')),
     h('div', { class: 'row' }, h('button', { class: 'btn small', id: 'storyAll', type: 'button' }, 'Paint empty shots'), h('button', { class: 'btn small', id: 'hostAll', type: 'button' }, 'Host on every shot')),
     h('div', { class: 'status', id: 'artStatus', role: 'status', 'aria-live': 'polite' }),
-    h('div', { class: 'note', text: 'Scenes are painted here, in a flat storybook style, so they cost nothing. The host is your character; other people in a scene are drawn in his style. Long-press a shot for Repaint scene and host options.' }));
+    h('div', { class: 'note', text: 'Scenes are painted here, in a flat storybook style, so they cost nothing. The host is your character; other people in a scene are drawn in his style. Open the ... menu on a shot for Repaint scene and host options.' }));
   const anchor = $('stockBox'); if (anchor) anchor.before(box); else pane.append(box);
   const st = $('artStatus'), say = m => { st.textContent = m; };
   S.artMode = 'story'; S.hostOn = true;
@@ -3674,6 +3707,125 @@ function artItems(sh) {
   else if (!(im && im.stock)) out.push({ label: 'Show host', icon: ICON.plus, onSelect: () => { S.hostOn = true; $('hostOn').checked = true; loadHost(); setHost(sh, hostSideFor(S.shots.indexOf(sh))); } });
   return out;
 }
+
+/* ---------- viral playbook: bait glimpse, written hook, re-hooks, loop ending, send kit, length target, growth plan ---------- */
+const VLENS = { funny: [7, 15], story: [18, 30] };
+const vOn = () => S.vOn !== false, vFlag = k => vOn() && S[k] !== false;
+const TARGETS = [['friend', 'The broke friend'], ['gym', 'The gym bro'], ['mom', 'Mom'], ['work', 'The coworker'], ['group', 'The family group chat'], ['need', 'Someone who needs this today']];
+function targetName() { const v = S.vTarget; if (!v || v === 'none') return ''; if (v === 'custom') return String(S.vCustom || '').trim(); const t = TARGETS.find(x => x[0] === v); return t ? t[1] : ''; }
+/* a shorter rhythm when the re-hook option is on: a change or push-in every 2 to 3 seconds */
+function viralTune() { const r = vFlag('vRehook'); FORMULA.shotMax = r ? 3.2 : 3.6; FORMULA.punchEvery = r ? 2.3 : 2.6; }
+function stripBait() { for (let i = S.shots.length - 1; i >= 0; i--) if (S.shots[i].bait) S.shots.splice(i, 1); }
+function baitSource() {
+  for (let i = S.shots.length - 1; i >= 0; i--) { const s = S.shots[i], im = S.images.find(x => x.id === s.imgId); if (!s.bait && im && !im.stock) return s; }
+  return null;
+}
+/* keeps the glimpse showing the real ending, even after pictures were painted or swapped */
+function syncBait() { const b = S.shots.find(s => s.bait), src = b && baitSource(); if (src) { b.imgId = src.imgId; b.fx = src.fx; b.fy = src.fy; b.fit = src.fit || 'fill'; } }
+function firstText() { const sh = S.shots.find(s => !s.bait && (s.say || s.caption || s.q)); return sh ? String(sh.say || sh.caption || sh.q) : ''; }
+function makeHook(step) {
+  const txt = firstText().replace(/\s+/g, ' ').trim(); if (!txt) return '';
+  const first = txt.split(/[.!?\u3002\uff01\uff1f]/)[0].trim(), words = first.split(' ').filter(Boolean), kw = (keywords(txt, 1) || words[0] || 'this').split(' ')[0];
+  const T = [() => words.length <= 8 ? first : words.slice(0, 7).join(' ') + '...', () => 'POV: ' + words.slice(0, 6).join(' '), () => `Nobody tells you this about ${kw}`, () => `Wait until you see the ${kw}`, () => `You will not believe this ${kw} fact`];
+  const pick = T[((step || 0) % T.length + T.length) % T.length](); return pick.split(' ').slice(0, 8).join(' ');
+}
+function sumDur() { return S.shots.reduce((a, s) => a + s.dur, 0); }
+/* runs after a video is built: hook text, length target, then the bait glimpse in front */
+function viralFinish() {
+  stripBait(); viralTune(); if (!vOn() || !S.shots.length) return;
+  if (vFlag('vHook') && (!S.hookText || S.hookAuto)) { S.hookText = makeHook(S.hookIdx || 0); S.hookAuto = true; if ($('vHookText')) $('vHookText').value = S.hookText; }
+  const len = VLENS[S.vLen];
+  if (len) for (let pass = 0; pass < 6 && sumDur() > len[1]; pass++) { const f = ((len[0] + len[1]) / 2) / sumDur(); S.shots.forEach(s => { if (s.locked) return; const min = s.audio ? s.audio.duration / (S.narrSpeed || 1) + VLEAD + VTAIL : 1.2; s.dur = clamp(Math.round(s.dur * f * 10) / 10, min, 30); }); }
+  if (vFlag('vBait') && S.shots.length >= 3) { const src = baitSource(); if (src) S.shots.unshift(newShot(src.imgId, 0, { bait: true, dur: .6, fx: src.fx, fy: src.fy, fit: src.fit || 'fill', move: 'push', host: '', cast: null, locked: true })); }
+}
+function drawHook(t) {
+  if (!vFlag('vHook') || !S.hookText) return; const end = 2.4; if (t < 0 || t > end) return;
+  const a = Math.min(smooth(t / .18), 1 - smooth((t - (end - .3)) / .3)); if (a <= .01) return;
+  const f = CAP_FONTS.montserrat || Object.values(CAP_FONTS)[0], size = Math.round(Math.min(W, H) * .07 * f[3]), lh = size * 1.3, y0 = H * .15;
+  ctx.save(); ctx.globalAlpha = a; ctx.font = `${f[0]} ${size}px ${f[1]}`; const lines = wrapLines(S.hookText.toUpperCase().split(/\s+/), W * .84).map(l => l.join(' ')); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((ln, i) => { const lw = ctx.measureText(ln).width, yy = y0 + i * lh + (1 - a) * size * .5; ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(W / 2 - lw / 2 - size * .35, yy - lh / 2 + size * .05, lw + size * .7, lh - size * .1, size * .25); ctx.fill(); ctx.fillStyle = '#15110a'; ctx.fillText(ln, W / 2, yy); });
+  ctx.restore();
+}
+/* the playbook's checks, shown inside Check my video */
+function viralIssues() {
+  const out = []; if (!vOn() || !S.shots.length) return out; const real = S.shots.filter(s => !s.bait), last = real[real.length - 1], lim = VLENS[S.vLen];
+  if (!real.some(s => s.say || s.caption || s.audio) && !S.hookText) out.push({ t: 'Nothing here is yours yet. Add a caption, a voice or text so it is not just a repost.', fix: null });
+  if (vFlag('vHook') && !S.hookText) out.push({ t: 'No written hook. Put 5 to 8 words on screen in the first 2 seconds.', fix: () => { S.hookText = makeHook(0); S.hookAuto = true; if ($('vHookText')) $('vHookText').value = S.hookText; } });
+  if (vFlag('vHook') && S.hookText && S.hookText.split(/\s+/).length > 9) out.push({ t: 'The hook is longer than 8 words. Short hooks get read on mute.', fix: () => { S.hookText = S.hookText.split(/\s+/).slice(0, 8).join(' '); if ($('vHookText')) $('vHookText').value = S.hookText; } });
+  if (vFlag('vLoop') && last) { const im = S.images.find(x => x.id === last.imgId); if ((im && im.stock && im.stock === 'cta-buttons') || /\b(follow|subscribe)\b/i.test(last.caption || '')) out.push({ t: 'The video ends on a "follow" outro. For a loop, cut on the payoff instead.', fix: () => { const i = S.shots.indexOf(last); if (i > 0) S.shots.splice(i, 1); } }); }
+  if (lim) { const tot = sumDur(); if (tot > lim[1] + 1) out.push({ t: `The video is ${Math.round(tot)} s. The ${S.vLen === 'funny' ? 'funny' : 'story'} sweet spot is ${lim[0]} to ${lim[1]} s.`, fix: () => { const b = S.shots.filter(s => s.bait); viralFinishLen(); } }); else if (tot < lim[0] - 1) out.push({ t: `The video is ${Math.round(tot)} s, shorter than the ${lim[0]} to ${lim[1]} s sweet spot. Add more lines if the payoff needs room.`, fix: null }); }
+  if (!targetName()) out.push({ t: 'Who would send this, and to whom? Pick a send target in the Viral playbook.', fix: null });
+  if (!vFlag('vRehook') === false) real.forEach((s, i) => { if (!s.audio && s.dur > 3.6 && S.formula === 'off') out.push({ t: `Shot ${S.shots.indexOf(s) + 1} runs ${s.dur.toFixed(1)} s with no change. Re-hook every 2 to 3 seconds.`, fix: () => { s.dur = 3; } }); });
+  return out;
+}
+function viralFinishLen() { const keep = S.shots.filter(s => s.bait).length; viralFinish(); }
+function copyBtn(ta) { return h('button', { class: 'btn small', type: 'button', onclick: async e => { try { await navigator.clipboard.writeText(ta.value); e.target.textContent = 'Copied'; } catch (err) { ta.focus(); ta.select(); e.target.textContent = 'Press copy on your keyboard'; } } }, 'Copy'); }
+function openKit() {
+  const tgt = (targetName() || 'a friend').replace(/^The /, 'the ').replace(/^Someone /, 'someone '), hook = S.hookText || makeHook(0) || 'Wait for the ending', kws = keywords(firstText(), 3).split(' ').filter(Boolean);
+  const tags = kws.map(k => '#' + k.toLowerCase().replace(/[^a-z0-9]/g, '')).filter(x => x.length > 2).concat(['#fyp', '#reels']).join(' ');
+  const rows = [['Caption (the open loop)', `${hook}\nWait for the last part.`], ['Send line', `Send this to ${tgt}.`], ['Pinned comment', `Which one are you, 1 or 2?`], ['Second pinned comment', `Tag ${tgt} who needs to see this.`], ['Hashtags', tags]];
+  const nodes = [h('p', { class: 'note', text: 'Put the question in the caption and answer it only at the end. Pin a comment that starts the sending chain.' })];
+  rows.forEach(([lab, val]) => { const ta = h('textarea', { rows: 2, readonly: true, 'aria-label': lab }); ta.value = val; nodes.push(h('label', {}, lab, ta), h('div', { class: 'row' }, copyBtn(ta))); });
+  openInfo('Posting kit', nodes, 'Close');
+}
+/* 30-day volume plan: post twice a day, kill under 40% watch-through, double down when sends beat likes */
+const GKEY = 'rw.growth';
+function gLoad() { try { const j = JSON.parse(localStorage.getItem(GKEY) || 'null'); if (j && Array.isArray(j.posts)) return j; } catch (e) { } return { start: 0, posts: [], steps: [false, false, false, false] }; }
+function gSave(g) { try { localStorage.setItem(GKEY, JSON.stringify(g)); } catch (e) { } }
+function gVerdict(p) {
+  if (Date.now() - p.ts < 48 * 3600e3) return ['Check after 48 hours', 'wait'];
+  if (p.wt < 40) return ['Kill it: under 40% watched', 'kill'];
+  if (p.sends > p.likes) return ['Double down: sends beat likes', 'up'];
+  return ['Keep testing', 'keep'];
+}
+function openGrowth() {
+  const g = gLoad(), box = h('div', { class: 'gp' });
+  const draw = () => {
+    box.textContent = ''; const day = g.start ? Math.min(30, Math.floor((Date.now() - g.start) / 864e5) + 1) : 0, today = g.posts.filter(p => new Date(p.ts).toDateString() === new Date().toDateString()).length;
+    box.append(h('p', { class: 'note', text: g.start ? `Day ${day} of 30. Posted today: ${today} of 2 (one proven format remake, one experiment).` : 'Goal: post 2 a day for 30 days. Most pages hit a first big reel between post 30 and 60.' }));
+    const steps = ['List 20 pages in your niche and pull their top 5 reels from the last 30 days', 'Note only: hook text, length, payoff timing, send target', 'Make your version of the top 10 formats: your clips, your captions', 'Post 2 a day: 1 proven remake, 1 experiment'];
+    steps.forEach((s, i) => box.append(h('label', { class: 'check', for: 'gs' + i }, h('input', { type: 'checkbox', id: 'gs' + i, checked: !!g.steps[i], onchange: e => { g.steps[i] = e.target.checked; gSave(g); } }), ' ' + s)));
+    const f = { t: h('input', { type: 'text', id: 'gTitle', placeholder: 'Post title', 'aria-label': 'Post title', maxlength: 60 }), k: h('select', { id: 'gKind', 'aria-label': 'Kind' }, h('option', { value: 'remake', text: 'Proven format remake' }), h('option', { value: 'test', text: 'Experiment' })), w: h('input', { type: 'number', id: 'gWt', min: 0, max: 100, placeholder: 'Watched to the end, %', 'aria-label': 'Average watch-through percent' }), s: h('input', { type: 'number', id: 'gSends', min: 0, placeholder: 'Sends', 'aria-label': 'Sends' }), l: h('input', { type: 'number', id: 'gLikes', min: 0, placeholder: 'Likes', 'aria-label': 'Likes' }) };
+    box.append(h('strong', { text: 'Log a post' }), f.t, f.k, h('div', { class: 'row', style: 'display:flex;gap:8px' }, f.w, f.s, f.l), h('button', { class: 'btn primary small', type: 'button', id: 'gAdd', onclick: () => {
+      if (!f.t.value.trim()) { f.t.focus(); return; } if (!g.start) g.start = Date.now();
+      g.posts.unshift({ id: Date.now(), ts: Date.now(), title: f.t.value.trim().slice(0, 60), kind: f.k.value, wt: clamp(+f.w.value || 0, 0, 100), sends: Math.max(0, +f.s.value || 0), likes: Math.max(0, +f.l.value || 0) }); gSave(g); draw();
+    } }, 'Add post'));
+    if (g.posts.length) { const avg = Math.round(g.posts.reduce((a, p) => a + p.wt, 0) / g.posts.length); box.append(h('p', { class: 'note', id: 'gSum', text: `${g.posts.length} posts logged. Average watched: ${avg}%. Sends beat likes on ${g.posts.filter(p => p.sends > p.likes).length}.` })); }
+    g.posts.slice(0, 30).forEach(p => { const v = gVerdict(p); box.append(h('div', { class: 'issue gv-' + v[1] }, h('span', { text: `${p.title} (${p.kind === 'remake' ? 'remake' : 'experiment'}): ${p.wt}% watched, ${p.sends} sends, ${p.likes} likes. ${v[0]}.` }), h('button', { class: 'btn small', type: 'button', 'aria-label': 'Remove post', onclick: () => { g.posts = g.posts.filter(x => x.id !== p.id); gSave(g); draw(); } }, 'Remove'))); });
+  };
+  draw(); openInfo('30-day growth plan', [box], 'Close');
+}
+function initViral() {
+  const note = $('formula').closest('label').nextElementSibling, chk = (id, txt, on) => h('label', { class: 'check', for: id }, h('input', { type: 'checkbox', id, checked: on }), ' ' + txt);
+  const box = h('details', { class: 'stockbox', id: 'viralBox', open: true },
+    h('summary', {}, 'Viral playbook ', h('span', { class: 'note', text: 'hook, retention, sends' })),
+    chk('vOn', 'Use the playbook on every video I build', true),
+    chk('vBait', 'Bait glimpse: flash the payoff for a split second, then restart', true),
+    chk('vHook', 'Written hook: 5 to 8 words on screen in the first 2 seconds', true),
+    h('div', { class: 'row', style: 'display:flex;gap:8px;align-items:center' }, h('input', { type: 'text', id: 'vHookText', maxlength: 70, placeholder: 'Hook text (made for you)', 'aria-label': 'Hook text', style: 'flex:1;min-width:0' }), h('button', { class: 'btn small', id: 'vHookNew', type: 'button' }, 'New hook')),
+    chk('vRehook', 'Re-hook every 2 to 3 seconds (faster changes and push-ins)', true),
+    chk('vLoop', 'Seamless loop: no outro, no fade out, the video restarts', true),
+    h('label', { for: 'vLen' }, 'Length target', h('select', { id: 'vLen' }, h('option', { value: 'free', text: 'Free' }), h('option', { value: 'funny', text: 'Pure funny: 7 to 15 s' }), h('option', { value: 'story', text: 'Story or build: 18 to 30 s' }))),
+    h('label', { for: 'vTarget' }, 'Who would send this?', h('select', { id: 'vTarget' }, h('option', { value: 'none', text: 'Pick a send target' }), ...TARGETS.map(t => h('option', { value: t[0], text: t[1] })), h('option', { value: 'custom', text: 'Someone else...' }))),
+    h('input', { type: 'text', id: 'vCustom', maxlength: 40, placeholder: 'Who? (for example: my sister)', 'aria-label': 'Custom send target', hidden: true }),
+    h('div', { class: 'row', style: 'display:flex;gap:8px;flex-wrap:wrap' }, h('button', { class: 'btn small', id: 'vKit', type: 'button' }, 'Posting kit'), h('button', { class: 'btn small', id: 'vPlan', type: 'button' }, '30-day plan')),
+    h('div', { class: 'note', text: 'Original beats reposts: your caption is the joke, the clip is the proof. If someone could screenshot your post and get the same value from the original, transform it more. Check my video now tests all of this.' }));
+  note.after(box);
+  S.vOn = true; S.vBait = true; S.vHook = true; S.vRehook = true; S.vLoop = true; S.vLen = 'free'; S.vTarget = 'none'; S.hookText = ''; S.hookAuto = true; S.hookIdx = 0;
+  const refresh = () => { if (applying) return; viralTune(); const had = S.shots.some(s => s.bait); viralFinish(); renderShots(); touch(); render(); };
+  [['vOn', 1], ['vBait', 1], ['vHook', 1], ['vRehook', 1], ['vLoop', 0]].forEach(([id, re]) => $(id).addEventListener('change', e => { S[id] = e.target.checked; if (id === 'vLoop') { if (e.target.checked && vOn()) { S.loop = true; $('loop').checked = true; } render(); if (!applying) touch(); } else if (re) refresh(); }));
+  $('vLen').addEventListener('change', e => { S.vLen = e.target.value; refresh(); });
+  $('vTarget').addEventListener('change', e => { S.vTarget = e.target.value; $('vCustom').hidden = e.target.value !== 'custom'; if (!applying) touch(); });
+  $('vCustom').addEventListener('input', e => { S.vCustom = e.target.value; });
+  $('vHookText').addEventListener('input', e => { S.hookText = e.target.value.trim(); S.hookAuto = false; render(); });
+  $('vHookText').addEventListener('change', () => { touch(); });
+  $('vHookNew').addEventListener('click', () => { S.hookIdx = (S.hookIdx || 0) + 1; S.hookText = makeHook(S.hookIdx); S.hookAuto = true; $('vHookText').value = S.hookText; if (!S.hookText) toast('Build or add some lines first'); S.t = 0; render(); touch(); });
+  $('vKit').addEventListener('click', openKit); $('vPlan').addEventListener('click', openGrowth);
+  viralTune();
+}
+
+function viralRefresh() { if (!vOn()) return; if (vFlag('vBait') && !S.shots.some(s => s.bait)) { viralFinish(); renderShots(); touch(); } else syncBait(); }
+
 function initStyle() {
   const pane = $('pane-images'), box = h('div', { class: 'paint' }, h('label', { for: 'paintKind' }, 'Paint a scene or character (free, drawn in your browser)'),
     h('div', { class: 'row' }, h('select', { id: 'paintKind' }, ...Object.entries(PAINTERS).map(([k, v]) => h('option', { value: k, text: v[0] }))), h('button', { class: 'btn', id: 'paintGo', type: 'button', onclick: () => { paintAndAdd().catch(() => toast('Could not paint that')); } }, 'Paint')));
@@ -3688,7 +3840,7 @@ initFX2();
 initStyle();
 initPro();
 initMotion();
-initEss(); initEye(); initFontPicker(); initVoices(); initStock(); initArt(); initPageReader();
+initEss(); initEye(); initFontPicker(); initVoices(); initStock(); initArt(); initViral(); initPageReader();
 const aiReady = aiInit();
 
 setPlayIcon(); setFormat('9:16'); loadSample(); renderShots(); touch();
